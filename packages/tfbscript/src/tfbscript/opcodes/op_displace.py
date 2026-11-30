@@ -28,9 +28,10 @@ class OpDisplace(Opcode):
             reader.read_u8()
         )  # TODO : May actually be a SetDirection
 
-        length = reader.readRHS()
+        # On-disk order is heading, pitch, length (Game.exe ObjectDisplace parse 004316f0).
         heading = reader.readRHS()
         pitch = reader.readRHS()
+        length = reader.readRHS()
 
         return cls(
             target=target,
@@ -44,9 +45,9 @@ class OpDisplace(Opcode):
     def write_payload(self, f: BinaryIO) -> None:
         self.target.write(f)
         write_u8(f, self.combine_mode)
-        self.length.write(f)
         self.heading.write(f)
         self.pitch.write(f)
+        self.length.write(f)
 
     @override
     def source_line(self, inline: bool = False) -> str:
@@ -91,7 +92,7 @@ class OpDisplace(Opcode):
                 },
                 {
                     "type": "rhs",
-                    "name": "length",
+                    "name": "heading",
                     "rhs": self.heading,
                 },
                 {
@@ -100,7 +101,7 @@ class OpDisplace(Opcode):
                 },
                 {
                     "type": "rhs",
-                    "name": "length",
+                    "name": "pitch",
                     "rhs": self.pitch,
                 },
                 {

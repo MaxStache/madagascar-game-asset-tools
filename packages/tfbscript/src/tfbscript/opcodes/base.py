@@ -176,8 +176,9 @@ class Opcode:
             if context.control_block_counter < len(control_blocks):
                 opcode_class = control_blocks[context.control_block_counter]
             else:
-                # abc::behavior, test::behavior, etc...
-                behaviors = context.local_refs.all_with_type("behavior")
+                # abc::behavior, test::behavior, etc... Variables of type behavior
+                # (x::user::behavior, x::set::behavior) are not behaviors.
+                behaviors = [e for e in context.local_refs.all_with_type("behavior") if e.category is None]
                 behavior_entry = behaviors[context.control_block_counter - 3]
                 opcode_class = OpBehaviorImplementation
 

@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 from typing import BinaryIO, override
 
+from madformats.lib.writer import write_u8
 from tfbscript.ansi import keyword
-from tfbscript.binary import write_u8
 from tfbscript.opcodes.base import Opcode, opcode
 from tfbscript.opcodes.enums import RelOp
 from tfbscript.payload import PayloadReader
@@ -20,7 +20,7 @@ class OpCheckMessage(Opcode):
     value: Rhs = field(default_factory=Rhs)
 
     _is_extended: bool = field(
-        default=False
+        default=False,
     )  # has sender_ref, rel_op, value determined if payload > 4
 
     @classmethod
@@ -42,10 +42,10 @@ class OpCheckMessage(Opcode):
         # Ref: 4b
         # RelOp: 1b
         # Rhs: min. 5b
-        if reader.size_remaining() >= 4 + 1 + 5:
+        if reader.remaining() >= 4 + 1 + 5:
             sender_ref = reader.readRef()
 
-            rel_op = RelOp(reader.read_u8())
+            rel_op = RelOp(reader.readUint8())
             value = reader.readRHS()
 
             return cls(
@@ -75,5 +75,4 @@ class OpCheckMessage(Opcode):
         if self._is_extended:
             condition = f"value {self.rel_op} {self.value}"
             return f"{keyword('check message (')} {self.message_ref}, sent by: {self.sender_ref}, where: {condition} {keyword(')')}"
-        else:
-            return f"{keyword('check message (')} {self.message_ref} {keyword(')')}"
+        return f"{keyword('check message (')} {self.message_ref} {keyword(')')}"

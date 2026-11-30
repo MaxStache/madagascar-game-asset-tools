@@ -4,13 +4,13 @@ from dataclasses import dataclass
 from enum import IntEnum
 from typing import TYPE_CHECKING, BinaryIO, cast, override
 
+from madformats.lib.writer import write_f32, write_i16, write_rgba, write_s32, write_u8
 from tfbscript.ansi import number, operator, rgb_square, type_
-from tfbscript.binary import write_f32, write_i16, write_rgba, write_s32, write_u8
 from tfbscript.reference import Reference
 from tfbscript.string_table import StringTable
 
 if TYPE_CHECKING:
-    from tfbscript.binary import BinaryReader
+    from madformats.lib.parser import Parser
     from tfbscript.opcodes.base import ParserContext
 
 _OPERATORS = {
@@ -20,8 +20,11 @@ _OPERATORS = {
     0x03: "/",
 }
 
+
 class RhsKind(IntEnum):
     ADWAD = 234
+
+
 @dataclass
 class Rhs:
     tag: int = 0x00
@@ -45,7 +48,7 @@ class Rhs:
     @classmethod
     def read(
         cls,
-        reader: "BinaryReader",
+        reader: "Parser",
         global_refs: StringTable,
         local_refs: StringTable,
         context: "ParserContext | None" = None,
@@ -53,15 +56,16 @@ class Rhs:
         """Parse a 5-11 byte TFB-Script RHS.
 
         Args:
-            reader: BinaryReader positioned at the RHS.
+            reader: Parser positioned at the RHS.
             global_refs: the script's 2nd string table (globals) for name resolution.
             local_refs: the script's 3rd string table (locals) for name resolution.
             context: the script's parser context, threaded through to any
                 embedded References so they can resolve builtin types.
+
         Returns:
             An Rhs.
-        """
 
+        """
         # A reference is 5 bytes (tag + 4-byte ref) unless there's room left for
         # the 6-byte "op + value2" tail (11 bytes total), decided here from how
         # many bytes are left in the payload.
@@ -108,8 +112,8 @@ class Rhs:
         # and every round-trip mismatch attributable to opcodes with no
         # write_payload).
 
-        available = reader.size_remaining()
-        tag = reader.read_u8()
+        available = reader.remaining()
+        tag = reader.readUint8()
 
         # Reference, optionally extended to an expression by an operator tail.
         if tag == 0x02:
@@ -118,7 +122,7 @@ class Rhs:
             if available < 11 or not cls._tail_follows(reader):
                 return cls(tag, "reference", ref)
 
-            op = reader.read_u8()
+            op = reader.readUint8()
             # The tail's second operand is a plain TERM, never another
             # expression: Game.exe's readRHS reads it with a single
             # FUN_004346f0 (reference, 0043fe27) or one constant reader, and
@@ -133,7 +137,7 @@ class Rhs:
         return cls._read_term_body(reader, tag, global_refs, local_refs, context)
 
     @staticmethod
-    def _tail_follows(reader: "BinaryReader") -> bool:
+    def _tail_follows(reader: "Parser") -> bool:
         """Whether an operator + second term really follows the reference just read.
 
         The remaining-bytes test alone is not enough: an opcode that has more
@@ -154,7 +158,7 @@ class Rhs:
         one; the only 7 exceptions had 0x10 there -- a float tag from the
         *following* field, i.e. precisely the over-read this rejects.
         """
-        if reader.size_remaining() < 6:
+        if reader.remaining() < 6:
             return False
 
         op = reader.data[reader.offset]
@@ -169,14 +173,15 @@ class Rhs:
     @classmethod
     def _read_term(
         cls,
-        reader: "BinaryReader",
+        reader: "Parser",
         global_refs: StringTable,
         local_refs: StringTable,
         context: "ParserContext | None" = None,
     ) -> "Rhs":
         """Read one operand of an expression: a tag plus its value, with no
-        operator tail. Used for the second operand only."""
-        tag = reader.read_u8()
+        operator tail. Used for the second operand only.
+        """
+        tag = reader.readUint8()
 
         if tag == 0x02:
             ref = Reference.read(reader, global_refs, local_refs, context)
@@ -187,16 +192,17 @@ class Rhs:
     @classmethod
     def _read_term_body(
         cls,
-        reader: "BinaryReader",
+        reader: "Parser",
         tag: int,
         global_refs: StringTable,
         local_refs: StringTable,
         context: "ParserContext | None" = None,
     ) -> "Rhs":
         """Read the value bytes of a non-reference term, given its tag."""
-
         if tag & 0x01 not in (0x00, 0x01):
-            raise ValueError(f"Unknown RHS tag 0x{tag:02X} (low nibble {tag & 0x0F} <- CAUSE)")
+            raise ValueError(
+                f"Unknown RHS tag 0x{tag:02X} (low nibble {tag & 0x0F} <- CAUSE)"
+            )
 
         # The high nibble selects the kind (int/float/color/pair); the low
         # nibble is a "randomize" modifier -- bit 0 only. Confirmed from the
@@ -210,21 +216,27 @@ class Rhs:
 
         # Integer
         if (tag & 0xF0) == 0x00:
-            return cls(tag, "int", reader.read_i32())
+            return cls(tag, "int", reader.readInt32())
 
         # Float (0x80 is the engine's "indirect float", normalized to 0x10 by
         # the reader; it takes the same 4-byte float payload).
         if (tag & 0xF0) in (0x10, 0x80):
-            value = round(reader.read_f32(), 7)  # round for display
+            value = round(reader.readFloat(), 7)  # round for display
             return cls(tag, "float", value)
 
         # RGBA color
         if (tag & 0xF0) == 0x20:
-            return cls(tag, "color", reader.read_rgba())
+            rgba = (
+                reader.readUint8(),
+                reader.readUint8(),
+                reader.readUint8(),
+                reader.readUint8(),
+            )
+            return cls(tag, "color", rgba)
 
         # int16 pair
         if (tag & 0xF0) == 0x30:
-            return cls(tag, "pair", (reader.read_i16(), reader.read_i16()))
+            return cls(tag, "pair", (reader.readInt16(), reader.readInt16()))
 
         raise ValueError(f"Unknown RHS tag 0x{tag:02X}")
 
@@ -232,7 +244,7 @@ class Rhs:
         write_u8(f, self.tag)
 
         if self.kind in ("reference", "expression"):
-            cast(Reference, self.value).write(f)
+            cast("Reference", self.value).write(f)
             if self.kind == "expression":
                 assert self.operator is not None
                 write_u8(f, self.operator)
@@ -241,19 +253,19 @@ class Rhs:
             return
 
         if self.kind == "int":
-            write_s32(f, cast(int, self.value))
+            write_s32(f, cast("int", self.value))
             return
 
         if self.kind == "float":
-            write_f32(f, cast(float, self.value))
+            write_f32(f, cast("float", self.value))
             return
 
         if self.kind == "color":
-            write_rgba(f, cast(tuple[int, int, int, int], self.value))
+            write_rgba(f, cast("tuple[int, int, int, int]", self.value))
             return
 
         if self.kind == "pair":
-            x, y = cast(tuple[int, int], self.value)
+            x, y = cast("tuple[int, int]", self.value)
             write_i16(f, x)
             write_i16(f, y)
             return
@@ -268,7 +280,6 @@ class Rhs:
         """Render this RHS as a readable, syntax-colored string.
         do_reconstructs: If True, reconstructs the compiler's "x + 0" / "x - 0" expression to just "x"
         """
-
         if self.kind == "int":
             prefix = type_("Int: ") if show_types else ""
             body = number(self.value)
@@ -282,12 +293,12 @@ class Rhs:
             return prefix + (f"random(0, {body})" if self.is_random else body)
 
         if self.kind == "color":
-            r, g, b, a = cast(tuple[int, int, int, int], self.value)
+            r, g, b, a = cast("tuple[int, int, int, int]", self.value)
             prefix = type_("RGBA: ") if show_types else type_("Color")
             return rgb_square(r, g, b) + prefix + number(f"({r}, {g}, {b}, {a})")
 
         if self.kind == "pair":
-            x, y = cast(tuple[int, int], self.value)
+            x, y = cast("tuple[int, int]", self.value)
             prefix = type_("Pair16: ") if show_types else type_("Pair")
             return prefix + number(f"({x}, {y})")
 
@@ -298,7 +309,7 @@ class Rhs:
             if self.operator is not None:
                 op = _OPERATORS.get(self.operator, f"unknown_operator_{self.operator}")
                 op = operator(op)
-                if "unknown_operator_" in op: # TODO: bad way of doing it
+                if "unknown_operator_" in op:  # TODO: bad way of doing it
                     print("WARN: UNKNOWN OPERATOR - " + hex(self.operator))
                     raise ValueError("WARN: UNKNOWN OPERATOR - " + hex(self.operator))
             else:

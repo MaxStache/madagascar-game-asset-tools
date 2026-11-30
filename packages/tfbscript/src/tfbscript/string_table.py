@@ -4,10 +4,10 @@ import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, BinaryIO
 
-from tfbscript.binary import write_u32, write_u8
+from madformats.lib.writer import write_u8, write_u32
 
 if TYPE_CHECKING:
-    from tfbscript.binary import BinaryReader
+    from madformats.lib.parser import Parser
 
 
 @dataclass
@@ -26,12 +26,13 @@ class StringTableEntry:
 
     def _split_myself(self) -> list[str]:
         if not self._split:
-            self._split = re.split(r'(?=::(?!:))', self.string)
+            self._split = re.split(r"(?=::(?!:))", self.string)
             self._split = [self._split[0]] + [p[2:] for p in self._split[1:]]
 
-        
         if len(self._split) < 2:
-            raise ValueError(f"String table entry '{self.string}' does not have a type part")
+            raise ValueError(
+                f"String table entry '{self.string}' does not have a type part"
+            )
 
         if len(self._split) > 3:
             raise ValueError(f"String table entry '{self.string}' has too many parts")
@@ -42,10 +43,10 @@ class StringTableEntry:
         self._split_myself()
 
     @classmethod
-    def read(cls, reader: "BinaryReader") -> "StringTableEntry":
-        length = reader.read_u8()
-        string = reader.read_string(length)
-        metadata = reader.read_bytes(4)
+    def read(cls, reader: "Parser") -> "StringTableEntry":
+        length = reader.readUint8()
+        string = reader.readString(length)
+        metadata = reader.readBytes(4)
 
         return cls(string, metadata)
 
@@ -64,6 +65,7 @@ class StringTableEntry:
         # abc::user::VALUE
         return self._split[-1]
 
+
 @dataclass
 class StringTable:
     """A u32 entry count followed by that many entries."""
@@ -71,19 +73,18 @@ class StringTable:
     entries: list[StringTableEntry] = field(default_factory=list)
 
     @classmethod
-    def read(cls, reader: "BinaryReader") -> "StringTable":
-        count = reader.read_u32()
+    def read(cls, reader: "Parser") -> "StringTable":
+        count = reader.readUint32()
         return cls([StringTableEntry.read(reader) for _ in range(count)])
 
     def write(self, f: BinaryIO) -> None:
         """Write the ScriptFile to a binary file."""
-
         write_u32(f, len(self.entries))
         for entry in self.entries:
             write_u8(f, len(entry.string))
             f.write(entry.string.encode("latin1"))
             f.write(entry.metadata)
-        
+
     def __len__(self) -> int:
         return len(self.entries)
 

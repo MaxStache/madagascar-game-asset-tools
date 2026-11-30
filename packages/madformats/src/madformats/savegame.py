@@ -1,65 +1,9 @@
-"""Madagascar (2005, PC) ``SaveGames.mem`` reader and writer.
-
-The file is four fixed slots, each a 0x2C header followed by a payload.  The
-payload is *not* self-describing: it is a flat sequence of
-
-    u32 id      tfb_hash("<name>::<type>")
-    u32 value   bit31 set -> int (& 0x7FFFFFFF), clear -> float32
-
-with no length, delimiter or alignment.  The game never parses it either - it
-replays its live object list and asks each object how many bytes to consume,
-using the stored id only as a consistency check (``FUN_004468e0`` @ 0x4468E0).
-
-This module does the same thing: it builds a catalogue of every id that *could*
-appear - from ``Levels/global.stream``'s ``LevelHub`` declarations plus the
-engine's own globals - and walks the payload by looking each stored id up.  The
-span of an entry is the distance to the next known id, which is what recovers
-variable-length blob entries (type ``user`` with a data buffer); their length
-exists nowhere on disk.
-
-Ids come in three shapes, because ``FUN_00432af0`` formats ``"%s::%s%s"`` as
-name, type name, and an optional ``"::<context type>"`` emitted when the object's
-own type differs from the class token it was declared with:
-
-    "<name>::value"           engine-created plain values
-    "<name>::user"            user objects (these are the ones that carry blobs)
-    "<name>::user::value"     LevelHub declarations - created through the `user`
-                              factory with the `value` class token
-
-All three were confirmed against a real save: 64/64 LevelHub names reproduce
-their stored id under the third form.
-
-Which objects end up in a save is decided by a watermark: the serializer scans
-``DAT_00621F38 .. g_nWorldObjectCount``, and ``g_nWorldObjectCount`` is latched
-once in ``FUN_004610b0`` right after ``LoadStreamFile("LEVELS\\GLOBAL.STREAM")``.
-Everything a level declares lives above that mark and is destroyed on every
-transition, so only GLOBAL.STREAM's ``LevelHub`` globals are persisted.
-
-Writing
--------
-Slots are a fixed stride, so a rebuilt payload must be exactly ``payload_size``
-bytes - the same constraint the game works under.  ``SaveFile.write`` re-emits
-each entry in its original order, recomputes the header's entry count and
-rot-xor checksum, and preserves the fields it does not own (the runtime
-``payload_ptr``, the language id, the level name).  A slot that never walked is
-written back verbatim.  Read-then-write with no edits is byte-identical to the
-input; :func:`roundtrip_ok` asserts exactly that.
-
-    save = read_save(path, global_stream)
-    save[0].set("ZoosterLives", 99)
-    save[0].set_placement_removed(1234, False)
-    save[0].placements_removed = []          # restore every collectible
-    save.write(path)
-"""
-
 from __future__ import annotations
 
 import struct
 import zlib
-from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-
 from typing import override
 
 from madformats.stream import load_stream
@@ -68,24 +12,24 @@ from madformats.streamfuncs import RW_sf_CreateEntity
 __version__ = "1.2.0"
 
 __all__ = [
+    "Declaration",
+    "Entry",
     "SaveError",
     "SaveFile",
     "Slot",
-    "Entry",
-    "Declaration",
-    "read_save",
-    "write_save",
-    "roundtrip_ok",
-    "tfb_hash",
-    "entry_id",
-    "build_catalog",
-    "read_declarations",
-    "saved_declarations",
-    "payload_checksum",
     "bit_get",
-    "bit_set",
-    "set_bits",
     "bit_runs",
+    "bit_set",
+    "build_catalog",
+    "entry_id",
+    "payload_checksum",
+    "read_declarations",
+    "read_save",
+    "roundtrip_ok",
+    "saved_declarations",
+    "set_bits",
+    "tfb_hash",
+    "write_save",
 ]
 
 SLOT_COUNT = 4
@@ -121,7 +65,7 @@ ENGINE_GLOBALS: tuple[tuple[str, str], ...] = (
     ("effects volume", "value"),
     ("music volume", "value"),
     ("rumble disabled", "value"),
-    ("Global Placement Removed", "user"),   # the blob
+    ("Global Placement Removed", "user"),  # the blob
     ("Next Level Auto Load", "value"),
     ("Game Running Time", "value"),
 )
@@ -143,7 +87,8 @@ def _fold_case(data: bytes) -> bytes:
 
 def tfb_hash(text: str | bytes) -> int:
     """CRC-32 (poly 0xEDB88320) over the case-folded string, *without* the
-    final complement.  ``FUN_0043bb20`` @ 0x43BB20."""
+    final complement.  ``FUN_0043bb20`` @ 0x43BB20.
+    """
     data = text.encode("latin-1") if isinstance(text, str) else text
     return zlib.crc32(_fold_case(data)) ^ 0xFFFFFFFF
 
@@ -329,7 +274,7 @@ class Entry:
             if len(new) != len(self.blob):
                 raise SaveError(
                     f"{self.name!r} is {len(self.blob)} bytes; cannot store "
-                    + f"{len(new)} without resizing the payload"
+                    f"{len(new)} without resizing the payload",
                 )
             self.blob = bytes(new)
             return
@@ -347,7 +292,7 @@ class Entry:
             if isinstance(new, float):
                 if not new.is_integer():
                     raise SaveError(
-                        f"{self.name!r} stores an int; {new} is not a whole number"
+                        f"{self.name!r} stores an int; {new} is not a whole number",
                     )
                 new = int(new)
             if not 0 <= new <= INT_MAX:
@@ -430,7 +375,7 @@ class Slot:
         return set_bits(blob) if blob else []
 
     @placements_removed.setter
-    def placements_removed(self, ids: Iterable[int]) -> None:
+    def placements_removed(self, ids: list[int]) -> None:
         e = self.entry("Global Placement Removed")
         if e.blob is None:
             raise SaveError("Global Placement Removed did not parse as a blob")
@@ -439,7 +384,7 @@ class Slot:
         for pid in ids:
             if not 0 <= pid < limit:
                 raise SaveError(
-                    f"placement id {pid} is past the {limit} bits this save stores"
+                    f"placement id {pid} is past the {limit} bits this save stores",
                 )
             bit_set(buf, pid, True)
         e.blob = bytes(buf)
@@ -464,7 +409,7 @@ class Slot:
         if placement_id >= len(e.blob) * 8:
             raise SaveError(
                 f"placement id {placement_id} is past the "
-                + f"{len(e.blob) * 8} bits this save stores"
+                f"{len(e.blob) * 8} bits this save stores",
             )
         buf = bytearray(e.blob)
         bit_set(buf, placement_id, removed)
@@ -479,7 +424,7 @@ class Slot:
         if len(body) > payload_size:
             raise SaveError(
                 f"slot {self.index} packs to {len(body)} bytes, which does not "
-                + f"fit the {payload_size}-byte payload"
+                f"fit the {payload_size}-byte payload",
             )
         return body.ljust(payload_size, b"\x00")
 
@@ -515,6 +460,7 @@ def pack_percent_complete(coins_collected: int, furthest_unlocked_level: int) ->
     """(coins_collected, furthest_unlocked_level) -> u32"""
     return (furthest_unlocked_level << COINS_BITS) | (coins_collected & COINS_MASK)
 
+
 @dataclass
 class SaveFile:
     slots: list[Slot] = field(default_factory=list)
@@ -532,18 +478,23 @@ class SaveFile:
 
     def write(self, path: str | Path) -> None:
         """Write every slot back out.  The slot stride is fixed, so the file
-        keeps exactly the size it was read at."""
+        keeps exactly the size it was read at.
+        """
         Path(path).write_bytes(self.pack())
 
-    def createDevSlot(self, slot:int):
+    def createDevSlot(self, slot: int):
         self.slots[slot].placements_removed = []
-        self.slots[slot].percent_complete = pack_percent_complete(1100,12)
+        self.slots[slot].percent_complete = pack_percent_complete(1100, 12)
         self.slots[slot].set("furthest_level_unlocked", 12)
         self.slots[slot].set("last_level_played", 7)
         self.slots[slot].set("Current_Checkpoint_Index", 0)
         self.slots[slot].set("Next Level Auto Load", 14)
-        self.slots[slot].set("zoovenir_item_bits", 0x7FFF7FFF) # 01111111111111110111111111111111
-        self.slots[slot].set("zoovenir_disable_bits", 0x00000000) # 00000000000000000000000000000000
+        self.slots[slot].set(
+            "zoovenir_item_bits", 0x7FFF7FFF
+        )  # 01111111111111110111111111111111
+        self.slots[slot].set(
+            "zoovenir_disable_bits", 0x00000000
+        )  # 00000000000000000000000000000000
         self.slots[slot].play_time_seconds = 0
         self.slots[slot].stream_name = "map.stream"
 
@@ -574,7 +525,7 @@ class SaveFile:
 
         self.slots[slot].set("coins_banquet", 0)
         self.slots[slot].set("destruction_street", 0)
-        
+
 
 def _split_slots(data: bytes) -> tuple[int, list[bytes]]:
     if len(data) % (4 * 4):
@@ -642,7 +593,7 @@ def _walk_payload(payload: bytes, catalog: dict[int, str]) -> list[Entry]:
         if name is None:
             raise SaveError(
                 f"unknown id 0x{stored:08X} at +0x{pos:X} "
-                + f"(entry {len(entries)}); wrong stream file?"
+                f"(entry {len(entries)}); wrong stream file?",
             )
         pos += 4
 
@@ -700,7 +651,8 @@ def write_save(save: SaveFile, path: str | Path) -> None:
 
 
 def roundtrip_ok(
-    path: str | Path, stream_path: str | Path = "Levels/global.stream"
+    path: str | Path,
+    stream_path: str | Path = "Levels/global.stream",
 ) -> bool:
     """True if reading and re-packing ``path`` reproduces it byte for byte.
 
@@ -739,14 +691,22 @@ def _main(argv: list[str] | None = None) -> int:
     ap.add_argument("-a", "--all", action="store_true", help="show zero entries too")
     ap.add_argument("--strict", action="store_true")
     ap.add_argument(
-        "--slot", type=int, help="restrict edits to this slot (default: every used slot)"
+        "--slot",
+        type=int,
+        help="restrict edits to this slot (default: every used slot)",
     )
     ap.add_argument(
-        "--set", action="append", default=[], metavar="NAME=VALUE",
+        "--set",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
         help="assign a global; repeatable",
     )
     ap.add_argument(
-        "--placement", action="append", default=[], metavar="ID[=0|1]",
+        "--placement",
+        action="append",
+        default=[],
+        metavar="ID[=0|1]",
         help="mark a placement removed (default 1); repeatable",
     )
     ap.add_argument("-o", "--out", help="write edits here (default: in place)")
@@ -788,8 +748,10 @@ def _main(argv: list[str] | None = None) -> int:
             continue
 
         ok = "ok" if slot.checksum_ok else "MISMATCH"
-        print(f"  version          {slot.version}"
-              + f"{'' if slot.version == SAVE_VERSION else '  <-- expected 8'}")
+        print(
+            f"  version          {slot.version}"
+            f"{'' if slot.version == SAVE_VERSION else '  <-- expected 8'}"
+        )
         print(f"  entries          {slot.entry_count}")
         print(f"  language         {slot.language_id}")
         print(f"  percent complete {slot.percent_complete}")

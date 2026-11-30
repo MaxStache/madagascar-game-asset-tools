@@ -76,3 +76,7 @@ packages/tfbscript/archive/
 packages/tfbscript/nopush.txt
 _MYNOTES.*
 *.decomp
+
+
+
+other/

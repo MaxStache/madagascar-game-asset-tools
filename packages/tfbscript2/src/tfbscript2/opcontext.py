@@ -1,10 +1,12 @@
 from typing import cast, override
 from madformats.lib.parser import Parser
 
-from .util import unwrap
-from .constants import LOCAL_BASE
+from .file_structs import FileScriptRef
 
-from .nametable import NameTable, SplitTypedName, TFBFindGlobalSymbol
+from .util import unwrap
+from .constants import LOCAL_BASE, RefContstants
+
+from .nametable import NameTable, SplitTypedName, TFBFindGlobalSymbol, TFBGetSymbol
 from .opbehavior import OpBehavior, OpShutDown, OpStartup, TFBType_Behavior, OpPreScript
 from .referenceset import TFBType_ReferenceSet
 from .userreference import TFBType_UserReference
@@ -216,25 +218,23 @@ class OpContext(NamedObject):
     # end virtual
 
     def TFBGetRefType(self, ref: FileScriptRef, mode: int) -> ScriptReference | None:
+        index = ref.index
         scope = ref.scope
 
-        # TODO: IMP
-        # if index == 0x3fffa:
-        #    _type = FUN_00129798(self, 6)
-        # TODO: IMP
-        # elif index == RefContstants.REF_SENDER:
-        #    _type = TFBType_ScriptActor
-        # TODO: CHANGE TO ELIF
-
         _type: ScriptReference | None = None
-        if ref.index == RefContstants.REF_SUBSET:
-            pronounKind = 3
+        if index == RefContstants.REF_FOUND:
+            _type = self.GetPronounType(6)
+        #elif index == RefContstants.REF_SENDER:
+        # TODO: Missing TFBType_ScriptActor
+        #    _type = TFBType_ScriptActor
+        elif ref.index == RefContstants.REF_SUBSET:
+            _type = self.GetPronounType(3)
         elif ref.index == RefContstants.REF_EACH:
-            pronounKind = 0x65
+            _type = self.GetPronounType(0x65)
         elif ref.index == RefContstants.REF_CONTROLLER:
-            pronounKind = 0
+            _type = self.GetPronounType(0)
         elif ref.index == RefContstants.REF_SELF:
-            pronounKind = 2
+            _type = self.GetPronounType(2)
         else:
             _type = TFBGetSymbol(ref.index)
 

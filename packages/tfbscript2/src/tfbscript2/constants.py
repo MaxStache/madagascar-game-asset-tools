@@ -7,8 +7,6 @@ COL_WORD    = 0xFFFFFF
 COL_VALUE   = 0x616161
 W_LABEL     = 7
 
-LOCAL_BASE = 0x3FC0D # All indices until LOCAL_BASE are globals
-
 class RefContstants(IntEnum):
     REF_LOCALS = 0x3FC0D
     REF_FOUND = 0x3FFFA
@@ -18,3 +16,5 @@ class RefContstants(IntEnum):
     REF_CONTROLLER = 0x3FFFE
     REF_SELF = 0x3FFFF
     REF_NULL_WORD = 0xFFFFFFFF
+
+LOCAL_BASE = RefContstants.REF_LOCALS.value # All indices until LOCAL_BASE are globals

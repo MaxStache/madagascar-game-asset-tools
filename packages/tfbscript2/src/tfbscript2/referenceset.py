@@ -1,0 +1,101 @@
+from typing import override
+
+from .c_stdlib import FLT_MAX, rand
+
+from .intmeasurement import IntMeasurement
+from .scriptreference import ScriptReference
+
+
+class ReferenceSet(IntMeasurement):
+    sorted: bool
+    count: int
+    version: int
+    data: list[tuple[float, ScriptReference]]  # tuple: sortKey, member
+    
+    def __init__(self, sorted: bool = True):
+        self.sorted = sorted
+        self.count = 0
+        self.version = 0
+        self.data: list[tuple[float, ScriptReference]] = [] 
+
+    @override
+    def GetName(self) -> str:
+        return "set"
+
+    @override
+    def GetType(self) -> ScriptReference | None:
+        return TFBType_ReferenceSet
+
+    @override
+    def GetKind(self) -> int:
+        return 0
+
+    @override
+    def GetInt(self, owner: ScriptReference) -> int:
+        return self.GetCount()
+
+    # --- end override
+
+    def AssignOrdered(self, src: "ReferenceSet"):
+        self.Assign(src, False)
+
+    # --- end virtual
+
+    def Clear(self):
+        for e in self.data:
+            e[1].ChangeRefCount(-1)
+
+        self.sorted = True
+        self.count = 0
+        self.version += 1
+        self.data.clear()
+
+    def Sort(self):
+        if self.sorted == True:
+            return
+
+        self.sorted = True
+        self.data.sort(key=lambda e: e[0])
+
+    def Insert(
+        self, key: float, member: ScriptReference
+    ) -> tuple[float, ScriptReference]:
+        entry = (key, member)
+        member.ChangeRefCount(1)
+
+        if not self.data:  # noqa: SIM114
+            self.data.append(entry)
+        elif key == FLT_MAX or not (key < self.data[-1][0]):
+            self.data.append(entry)
+        elif key <= self.data[0][0]:
+            self.data.insert(0, entry)
+        else:
+            if self.count > 2:
+                self.sorted = False
+            self.data.insert(1, entry)
+
+        self.count += 1
+        self.version += 1
+        return entry
+
+    def Assign(self, src: "ReferenceSet", shuffle: bool):
+        if src == self:
+            return
+
+        self.Clear()
+
+        if src.GetType() == TFBType_ReferenceSet:
+            if not shuffle:
+                src.Sort()
+
+            for node in src.data:
+                self.Insert(rand() if shuffle else FLT_MAX, node[1])
+        else:
+            # If src is not a set it will be the only element
+            self.Insert(FLT_MAX, src)
+
+    def GetCount(self):
+        return self.count
+
+
+TFBType_ReferenceSet = ReferenceSet()

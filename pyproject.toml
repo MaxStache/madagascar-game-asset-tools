@@ -59,13 +59,16 @@ markers = [
 ]
 
 [tool.uv.workspace]
-members = ["packages/*"]
+members = [
+    "packages/*",
+]
 
 [tool.uv.sources]
 madlysimple = { workspace = true }
 madformats = { workspace = true }
 tfbpseudo = { workspace = true }
 tfbscript = { workspace = true }
+tfbscript2 = { workspace = true }
 
 [tool.pyright]
 include = ["src", "packages", "tests"]

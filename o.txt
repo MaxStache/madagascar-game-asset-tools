@@ -1,0 +1,96 @@
+ ==== ResolveOrDeclareSymbol ====
+
+3530888679
+ ==== ResolveOrDeclareSymbol ====
+
+293233872
+ ==== ResolveOrDeclareSymbol ====
+
+1595874858
+ ==== ResolveOrDeclareSymbol ====
+
+1904801078
+
+0 play music::behavior
+ ==== ResolveOrDeclareSymbol ====
+
+2671870266
+==== A BEHAVIOR!
+
+1 stop the old music after we fade it out::behavior
+ ==== ResolveOrDeclareSymbol ====
+
+3417627253
+==== A BEHAVIOR!
+
+2 play the new music and fade it in::behavior
+ ==== ResolveOrDeclareSymbol ====
+
+2286178519
+==== A BEHAVIOR!
+
+3 don't play music::behavior
+ ==== ResolveOrDeclareSymbol ====
+
+1502801017
+==== A BEHAVIOR!
+
+4 current music::user::sound
+TYPE NOT IN REGISTRY: sound, skipping element
+
+5 debounce::user::value
+ ==== ResolveOrDeclareSymbol ====
+
+3436750754
+==== A USER REFERENCE!, valueType: IntMeasurement
+value 0
+<tfbscript2.intmeasurement.IntMeasurement object at 0x101ad6cf0>
+
+
+6 music volume override::user::value
+ ==== ResolveOrDeclareSymbol ====
+
+275041456
+==== A USER REFERENCE!, valueType: IntMeasurement
+value 0
+<tfbscript2.intmeasurement.IntMeasurement object at 0x101ad6cf0>
+
+
+7 timer::user::value
+ ==== ResolveOrDeclareSymbol ====
+
+3654374863
+==== A USER REFERENCE!, valueType: IntMeasurement
+value 0
+<tfbscript2.intmeasurement.IntMeasurement object at 0x101ad6cf0>
+
+INSTR COUNT: 76
+0 255
+<tfbscript2.opbehavior.OpBehavior object at 0x101b85cd0>
+1 255
+<tfbscript2.opbehavior.OpBehavior object at 0x101b85e00>
+2 0 comment:::op-code
+3 0 comment:::op-code
+4 0 comment:::op-code
+5 0 comment:::op-code
+6 0 comment:::op-code
+7 1 create variable::op-code
+!!!!! CLONED VAR CREATE
+[<tfbscript2.opbehavior.OpBehavior object at 0x101af3890>, <tfbscript2.opbehavior.OpBehavior object at 0x101b85cd0>, <tfbscript2.opbehavior.OpBehavior object at 0x101b85e00>, <tfbscript2.opbehavior.OpBehavior object at 0x101ba29f0>, <tfbscript2.userreference.UserReference object at 0x101af39d0>, <tfbscript2.userreference.UserReference object at 0x101b85f30>, <tfbscript2.userreference.UserReference object at 0x101b862c0>]
+<tfbscript2.userreference.UserReference object at 0x101af39d0>
+<tfbscript2.variablecreate.VariableCreate object at 0x101af3d90>
+8 2 set reference::op-code
+===== UNREGISTERED OPCODE TYPE set reference::op-code
+9 1 create variable::op-code
+!!!!! CLONED VAR CREATE
+[<tfbscript2.opbehavior.OpBehavior object at 0x101af3890>, <tfbscript2.opbehavior.OpBehavior object at 0x101b85cd0>, <tfbscript2.opbehavior.OpBehavior object at 0x101b85e00>, <tfbscript2.opbehavior.OpBehavior object at 0x101ba29f0>, <tfbscript2.userreference.UserReference object at 0x101af39d0>, <tfbscript2.userreference.UserReference object at 0x101b85f30>, <tfbscript2.userreference.UserReference object at 0x101b862c0>]
+<tfbscript2.userreference.UserReference object at 0x101b85f30>
+<tfbscript2.variablecreate.VariableCreate object at 0x101af3ed0>
+10 1 create variable::op-code
+!!!!! CLONED VAR CREATE
+[<tfbscript2.opbehavior.OpBehavior object at 0x101af3890>, <tfbscript2.opbehavior.OpBehavior object at 0x101b85cd0>, <tfbscript2.opbehavior.OpBehavior object at 0x101b85e00>, <tfbscript2.opbehavior.OpBehavior object at 0x101ba29f0>, <tfbscript2.userreference.UserReference object at 0x101af39d0>, <tfbscript2.userreference.UserReference object at 0x101b85f30>, <tfbscript2.userreference.UserReference object at 0x101b862c0>]
+<tfbscript2.userreference.UserReference object at 0x101b862c0>
+<tfbscript2.variablecreate.VariableCreate object at 0x101b86650>
+11 1 create variable::op-code
+!!!!! CLONED VAR CREATE
+[<tfbscript2.opbehavior.OpBehavior object at 0x101af3890>, <tfbscript2.opbehavior.OpBehavior object at 0x101b85cd0>, <tfbscript2.opbehavior.OpBehavior object at 0x101b85e00>, <tfbscript2.opbehavior.OpBehavior object at 0x101ba29f0>, <tfbscript2.userreference.UserReference object at 0x101af39d0>, <tfbscript2.userreference.UserReference object at 0x101b85f30>, <tfbscript2.userreference.UserReference object at 0x101b862c0>]

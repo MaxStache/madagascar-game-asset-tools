@@ -74,5 +74,8 @@ packages/tfbscript/example_scripts/
 packages/tfbscript/my_scripts/
 packages/tfbscript/archive/
 packages/tfbscript/nopush.txt
+
+packages/tfbscript2/example_scripts/
+
 _MYNOTES.*
 *.decomp

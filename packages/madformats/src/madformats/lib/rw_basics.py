@@ -279,6 +279,9 @@ class RwV3d:
         return iter((self.x, self.y, self.z))
 
 
+RW_ZERO_3D_VECTOR = RwV3d()
+
+
 @dataclass(slots=True)
 class RwV4d:
     x: float = field(default=0.0)
@@ -650,17 +653,17 @@ class RW_Section_NotImplemented(RW_Section):
 
         print(
             "\033[93m"
-            "======================= Warning =======================\n"
-            "Section parser not implemented. (or mapped)\n"
-            f" Type : {self.header.type:#06x} ({secname})\n"
-            "\n"
-            " Data will be preserved:\n"
-            "   • header -> self.header\n"
-            "   • payload -> self.raw_data\n"
-            "\n"
-            " To add support, create a parser in formats/sections.\n"
-            "(or add existing one to \n       formats/sections/__init__.py - SECTION_REGISTRY)\n"
-            "\033[0m",
+            + "======================= Warning =======================\n"
+            + "Section parser not implemented. (or mapped)\n"
+            + f" Type : {self.header.type:#06x} ({secname})\n"
+            + "\n"
+            + " Data will be preserved:\n"
+            + "   • header -> self.header\n"
+            + "   • payload -> self.raw_data\n"
+            + "\n"
+            + " To add support, create a parser in formats/sections.\n"
+            + "(or add existing one to \n       formats/sections/__init__.py - SECTION_REGISTRY)\n"
+            + "\033[0m",
         )
 
 
@@ -731,10 +734,10 @@ class RW_StreamFunc_NotImplemented(RW_StreamFunc):
 
         print(
             "\033[93m"
-            "======================= Warning =======================\n"
-            "StrFunc parser not implemented. (or mapped)\n"
-            f" Type : {self.header.type:#06x} ({secname})\n"
-            "\033[0m",
+            + "======================= Warning =======================\n"
+            + "StrFunc parser not implemented. (or mapped)\n"
+            + f" Type : {self.header.type:#06x} ({secname})\n"
+            + "\033[0m",
         )
 
     @property

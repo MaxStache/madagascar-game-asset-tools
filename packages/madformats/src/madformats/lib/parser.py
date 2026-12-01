@@ -87,7 +87,7 @@ class Parser:
     def readInt16(self):
         return self._read(self.endian + "h")
 
-    def readUint32(self):
+    def readUint32(self) -> int:
         return self._read(self.endian + "I")
 
     def peekUint32(self):
@@ -197,3 +197,8 @@ class Parser:
         b = self.readUint8()
         a = self.readUint8()
         return {"r": r, "g": g, "b": b, "a": a}
+
+    def readPString(self, encoding="latin-1") -> str:
+        n = self.readUint8()
+
+        return self.readBytes(n).decode(encoding)

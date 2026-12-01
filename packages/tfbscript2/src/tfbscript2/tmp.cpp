@@ -155,7 +155,7 @@ void Script::ParamDesc::readRef(ParamDesc *this, uint *ref)
   }
 
   /*if (tfb_parsedRef == (ScriptReference *)0x0) {
-    tfb_parsedRef = (ScriptReference *)TFBGetRefType(tfb_currentScript, ref,
+    tfb_parsedRef = (ScriptReference *)GetRefType(tfb_currentScript, ref,
                                                     0xffffffffffffffff);
   }
   return;*/

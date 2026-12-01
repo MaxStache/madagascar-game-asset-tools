@@ -57,7 +57,7 @@ class ParamDesc:
             ref.index = globalSymSlot
 
         if gs.TFB_PARSED_REF_TYPE is None:
-            gs.TFB_PARSED_REF_TYPE = unwrap(gs.TFB_CURRENT_SCRIPT).TFBGetRefType(
+            gs.TFB_PARSED_REF_TYPE = unwrap(gs.TFB_CURRENT_SCRIPT).GetRefType(
                 ref, -1
             )
 

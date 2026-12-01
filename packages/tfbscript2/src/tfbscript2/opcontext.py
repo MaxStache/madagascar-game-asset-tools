@@ -4,13 +4,14 @@ from madformats.lib.parser import Parser
 from .file_structs import FileScriptRef
 
 from .util import unwrap
-from .constants import LOCAL_BASE, RefContstants
+from .constants import LOCAL_BASE, BlockKind, RefContstants
 
 from .nametable import NameTable, SplitTypedName, TFBFindGlobalSymbol, TFBGetSymbol
 from .opbehavior import OpBehavior, OpShutDown, OpStartup, TFBType_Behavior, OpPreScript
 from .referenceset import TFBType_ReferenceSet
 from .userreference import TFBType_UserReference
 from .opcode import OpCode
+# TODO: IMP from .variablefind import VariableFind
 from .scriptreference import ScriptReference
 from .namedobject import NamedObject
 from .typeregistry import TFBTypeRegistry
@@ -101,11 +102,11 @@ class OpContext(NamedObject):
                 print(
                     f"\t-> TYPE NOT IN REGISTRY: {declType}, using default (ValueInterface)"
                 )
-                _typeToUse = TFBType_ValueInterface
+                _typeToUse = TFBType_ValueInterface()
             else:
                 _typeToUse = typeRegistry[typeIdx]
 
-            if _typeToUse == TFBType_ValueInterface:
+            if _typeToUse == TFBType_ValueInterface():
                 valueType: ScriptReference = TFBType_IntMeasurement
             else:
                 valueType: ScriptReference = typeRegistry[typeIdx]
@@ -122,6 +123,9 @@ class OpContext(NamedObject):
 
             print(f"\t-> ValueType: {valueType.__class__.__name__}")
             print(f"\t-> DeclType: {declType}, TypeIdx: {typeIdx}")
+
+        print(gs.TFB_SCOPES[0])
+        print(gs.TFB_SCOPES[1])
 
         print()
         print("============= Instructions =============")
@@ -217,14 +221,14 @@ class OpContext(NamedObject):
 
     # end virtual
 
-    def TFBGetRefType(self, ref: FileScriptRef, mode: int) -> ScriptReference | None:
-        index = ref.index
+    def GetRefType(self, ref: FileScriptRef, mode: int) -> ScriptReference | None:
         scope = ref.scope
 
         _type: ScriptReference | None = None
-        if index == RefContstants.REF_FOUND:
+
+        if ref.index == RefContstants.REF_FOUND:
             _type = self.GetPronounType(6)
-        #elif index == RefContstants.REF_SENDER:
+        # elif index == RefContstants.REF_SENDER:
         # TODO: Missing TFBType_ScriptActor
         #    _type = TFBType_ScriptActor
         elif ref.index == RefContstants.REF_SUBSET:
@@ -238,33 +242,87 @@ class OpContext(NamedObject):
         else:
             _type = TFBGetSymbol(ref.index)
 
-        if _type == None:
-            return None
-
-        if ref.index >= RefContstants.REF_SUBSET:
-            # TODO: IMP
-            # _type = FUN_00129798(self, pronounKind);
-            pass
-        elif ref.index != RefContstants.REF_SENDER:
+        if ref.index <= RefContstants.REF_SELF:
+            if _type == None:
+                return None
             if _type.GetType() == TFBType_UserReference and ref.member == 0:
                 scope = 0
 
-        # RESOLVE MEMBER
-        if ref.member != 0:
-            exposes = _type.GetExposes()
-            _type = exposes[ref.member - 1]
+        if _type != None:
+            if ref.member != 0:
+                exposes = _type.GetExposes()
+                print(_type)
+                print(_type.GetBaseType())
+                print(_type.GetName())
+                print(ref.member)
+                _type = exposes[ref.member - 1]
 
-        # RESOLVE SUB
+            if mode == 0x65:
+                _type = unwrap(_type.GetBaseType()).GetType()
+                assert _type
 
-        if (_type.GetType() == TFBType_UserReference) and (mode != 6):
-            _type = _type.GetBaseType()
+            elif mode != 3 and scope != 0 or ref.sub != 0:
+                if _type.GetType() == TFBType_ReferenceSet:
+                    _type = _type.GetBaseType()
 
-        print(_type)
+                if _type != None and ref.sub != 0:
+                    if (
+                        _type.GetType() == TFBType_ReferenceSet or scope != 0
+                    ) or ref.sub != 0:
+                        exposes = _type.GetExposes()
+                        _type = exposes[ref.sub - 1]
+
+                    else:
+                        exposes = unwrap(_type.GetBaseType()).GetExposes()
+                        _type = exposes[ref.sub - 1]
+
+            if (unwrap(_type).GetType() == TFBType_UserReference) and (mode != 6):
+                return unwrap(_type).GetBaseType()
 
         return _type
 
-    def GetPronounType(self, kind: int):
-        pass
+    def GetPronounType(self, kind: int) -> ScriptReference | None:
+        for i in range(gs.TFB_CURRENT_INSTRUCTION_IDX - 1):
+            op: OpCode | None = self.ops[i]
+            if op == None:
+                continue
+
+            # Never look past start of current behavior
+            if op.GetType() == TFBType_Behavior:
+                break
+
+            # ^controller accepts a controller block or a self block
+            blockType = op.BlockType()
+            if blockType != kind and not (kind == BlockKind.BLOCK_CONTROLLER and blockType == BlockKind.BLOCK_SELF):
+                continue
+
+            # Block must still enclose current op
+            # i + op.descendantSpan
+            if i + (op.flags >> 0xb) < gs.TFB_CURRENT_INSTRUCTION_IDX:
+                continue
+
+            if BlockKind.BLOCK_CONTROLLER:
+                kind = BlockKind.BLOCK_SELF
+                continue
+            elif BlockKind.BLOCK_ACTOR:
+                # TODO: IMP
+                #return TFBType_ScriptActor()
+                return
+            elif BlockKind.BLOCK_FIND:
+                #TODO: IMP cast(VariableFind, op).valueType.GetType()
+                return
+            else:
+                # TODO: IMP
+                #savedIdx = gs.TFB_CURRENT_INSTRUCTION_IDX
+                #gs.TFB_CURRENT_INSTRUCTION_IDX = i
+                #_type = self.GetRefType(op.ref, kind)
+                #gs.TFB_CURRENT_INSTRUCTION_IDX = savedIdx
+                #return _type
+                return
+
+        # TODO: IMP
+        #return (kind == BlockKind.BLOCK_SELF) ? TFBType_ScriptActor() : NULL;
+        return
 
     def InstantiateInto(self, inst: "OpContext"):
         pass

@@ -17,4 +17,12 @@ class RefContstants(IntEnum):
     REF_SELF = 0x3FFFF
     REF_NULL_WORD = 0xFFFFFFFF
 
+class BlockKind(IntEnum):
+    BLOCK_CONTROLLER = 0
+    BLOCK_SELF       = 2
+    BLOCK_SUBSET     = 3
+    BLOCK_ACTOR      = 4
+    BLOCK_FIND       = 6
+    BLOCK_EACH       = 0x65
+
 LOCAL_BASE = RefContstants.REF_LOCALS.value # All indices until LOCAL_BASE are globals

@@ -26,7 +26,7 @@ class TypeRegistryInit:
         global TYPE_REGISTRY_INIT_COUNT
         TYPE_REGISTRY_INIT_COUNT += 1
 
-        RegisterType(TFBType_ValueInterface)
+        RegisterType(TFBType_ValueInterface())
         RegisterType(TFBType_AngleMeasurement)
         #RegisterType(TFBType_Color());
         #RegisterType(TFBType_TwoD());

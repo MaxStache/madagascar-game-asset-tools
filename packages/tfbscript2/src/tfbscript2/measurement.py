@@ -11,7 +11,7 @@ class Measurement(ValueInterface):
 
     @override
     def GetBaseType(self) -> ScriptReference | None:
-        return TFBType_ValueInterface
+        return TFBType_ValueInterface()
 
     # --- end override
 

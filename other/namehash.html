@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>TFBScript hashing Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        p.note {
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 5px;
+            font-family: monospace;
+            box-sizing: border-box;
+        }
+
+        table {
+            margin-top: 20px;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 6px 10px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f0f0f0;
+        }
+
+        code {
+            font-family: monospace;
+        }
+
+        tr.error td {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>TFBScript hashing Tool</h1>
+    <p class="note">
+        What it does:
+        <ul>
+            <li>lowercase A–Z</li>
+            <li>encode the text as latin-1</li>
+            <li>take the CRC32</li>
+            <li>XORs it with <code>0xFFFFFFFF</code></li>
+        </ul>
+        Enter one name per line.
+    </p>
+
+    <textarea id="names" placeholder="comment:::op-code" autofocus></textarea>
+
+    <table id="results" style="display:none;">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Hash (hex)</th>
+                <th>Unsigned</th>
+                <th>Signed</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        const CRC_TABLE = (() => {
+            const table = new Uint32Array(256);
+            for (let n = 0; n < 256; n++) {
+                let c = n;
+                for (let k = 0; k < 8; k++) {
+                    c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                }
+                table[n] = c >>> 0;
+            }
+            return table;
+        })();
+
+        function crc32NoFinalXor(bytes) {
+            let crc = 0xFFFFFFFF;
+            for (const b of bytes) {
+                crc = CRC_TABLE[(crc ^ b) & 0xFF] ^ (crc >>> 8);
+            }
+            return crc >>> 0;
+        }
+
+        function nameHashNoCase(name) {
+            const bytes = [];
+            for (const ch of name) {
+                let c = ch.codePointAt(0);
+                if (c > 0xFF) {
+                    throw new Error(`"${ch}" cannot be encoded as latin-1`);
+                }
+                if (c >= 0x41 && c <= 0x5A) {
+                    c += 0x20;
+                }
+                bytes.push(c);
+            }
+            return crc32NoFinalXor(bytes);
+        }
+
+        function escapeHtml(s) {
+            return s.replace(/[&<>"']/g, ch => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            })[ch]);
+        }
+
+        const input = document.getElementById("names");
+        const resultsTable = document.getElementById("results");
+        const tbody = resultsTable.querySelector("tbody");
+
+        function update() {
+            const lines = input.value.split(/\r?\n/).filter(l => l.length > 0);
+            if (lines.length === 0) {
+                resultsTable.style.display = "none";
+                return;
+            }
+
+            tbody.innerHTML = lines.map(line => {
+                const name = `<td><code>${escapeHtml(line)}</code></td>`;
+                try {
+                    const h = nameHashNoCase(line);
+                    return `<tr>
+                        ${name}
+                        <td><code>0x${h.toString(16).toUpperCase().padStart(8, "0")}</code></td>
+                        <td><code>${h}</code></td>
+                        <td><code>${h | 0}</code></td>
+                    </tr>`;
+                } catch (e) {
+                    return `<tr class="error">${name}<td colspan="3">${escapeHtml(e.message)}</td></tr>`;
+                }
+            }).join("");
+            resultsTable.style.display = "table";
+        }
+
+        input.addEventListener("input", update);
+        update();
+    </script>
+
+</body>
+
+</html>

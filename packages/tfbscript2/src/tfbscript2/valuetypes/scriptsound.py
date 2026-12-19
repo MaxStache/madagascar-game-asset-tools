@@ -1,37 +1,26 @@
 from typing import TYPE_CHECKING, cast, override
 
-from .scriptreference import ScriptReference
+from ..scriptreference import ScriptReference
 from .scriptmedia import ScriptMedia, TFBType_Media
-from .executebuddy import ExecuteBuddy
+from ..engine.executebuddy import ExecuteBuddy
 from .intmeasurement import IntMeasurement
 from .floatmeasurement import FloatMeasurement
 
+from .. import globals as gs
+
 if TYPE_CHECKING:
-    from .ctfbsound import CTFBSound
+    from ..engine.ctfbsound import CTFBSound
 
 
-# Audio settings the global exposes read and write
-g_soundStreamCount: int = 0
-g_effectsVolume: int = 0
-g_musicVolume: int = 0
 g_envType: int = 0
-g_envLevel: float = 0.0
-
+g_envLevel: float = 0
 
 def _GetSound(owner: ScriptReference) -> "CTFBSound | None":
-    """ScriptSoundObj::GetSound: the CTFBSound behind a sound script object
-    (ExecuteBuddy link; buddy - 0x20 on PS2, - 0x1c on PC)."""
     return cast("CTFBSound | None", cast(ExecuteBuddy, owner).buddy)
 
 
 class ScriptSound(ScriptMedia, ExecuteBuddy):
-    """Script type "sound" (PS2 RTTI: ScriptMedia@0, ExecuteBuddy@4; 12 bytes).
-
-    PS2 vtable 0x4739a0, PC vtable 0x5cca48 (zoosters: ScriptSoundObj).
-    Layout: +0 vptr, +4 ExecuteBuddy link to the CTFBSound, +8 refCount.
-    """
-
-    # region Per-sound exposes (owner = the ScriptSound)
+    # region exposes
     class ExposeVolume(IntMeasurement):
         @override
         def GetName(self) -> str | None:
@@ -114,7 +103,7 @@ class ScriptSound(ScriptMedia, ExecuteBuddy):
 
     # endregion
 
-    # region Global exposes (audio settings)
+    # region global exposes
     class ExposeStreamCount(IntMeasurement):
         @override
         def GetName(self) -> str | None:
@@ -130,7 +119,7 @@ class ScriptSound(ScriptMedia, ExecuteBuddy):
 
         @override
         def GetInt(self, owner: ScriptReference) -> int:
-            return g_soundStreamCount
+            return gs.TFB_SoundStreamCount
 
         @override
         def SetInt(self, value: int, owner: ScriptReference):
@@ -151,12 +140,11 @@ class ScriptSound(ScriptMedia, ExecuteBuddy):
 
         @override
         def GetInt(self, owner: ScriptReference) -> int:
-            return g_effectsVolume
+            return gs.TFB_EffectsVolume
 
         @override
         def SetInt(self, value: int, owner: ScriptReference):
-            global g_effectsVolume
-            g_effectsVolume = value  # game also writes Settings\Options\Effect
+            gs.TFB_EffectsVolume = value  # game also writes Settings\Options\Effect
 
     class ExposeMusicVolume(IntMeasurement):
         def __init__(self) -> None:
@@ -216,7 +204,9 @@ class ScriptSound(ScriptMedia, ExecuteBuddy):
         @override
         def SetInt(self, value: int, owner: ScriptReference):
             global g_envLevel
-            g_envLevel = min(value, 100) * 0.01  # game also calls SetEnvironment(type, level)
+            g_envLevel = (
+                min(value, 100) * 0.01
+            )  # game also calls SetEnvironment(type, level)
 
     # endregion
 
@@ -235,7 +225,6 @@ class ScriptSound(ScriptMedia, ExecuteBuddy):
         self.refCount += delta
         if self.refCount != 0:
             return self.refCount
-        # last reference: the game deletes the object unless it is the type prototype
         return 0
 
     @override
@@ -257,14 +246,12 @@ class ScriptSound(ScriptMedia, ExecuteBuddy):
 
     @override
     def Play(self, ref: ScriptReference | None):
-        """slot 11 (PS2 0x1691c0, PC 0x419150)"""
         s = _GetSound(self)
         if s is not None:
             s.Play(ref)
 
     @override
     def StopVoices(self, ref: ScriptReference | None):
-        """slot 12 (PS2 0x169208, PC 0x419240)"""
         s = _GetSound(self)
         if s is not None:
             s.StopVoices(ref)
@@ -273,8 +260,6 @@ class ScriptSound(ScriptMedia, ExecuteBuddy):
 
 
 class SoundAllSetProto(ScriptSound):
-    """The " ALL ::sound" set prototype (PC getter 0x43e120, zoosters SoundProtoW)."""
-
     @override
     def GetKind(self) -> int:
         return 0
@@ -284,26 +269,23 @@ class SoundAllSetProto(ScriptSound):
         return []
 
 
-# region Prototype getters
+# region proto getters
 
-_soundProto: ScriptSound | None = None
-_soundRegistered: bool = False
+_soundType: ScriptSound | None = None
+_soundTypeRegistered: bool = False
 
 
 def TFBType_Sound() -> ScriptSound:
-    """PS2 0x13df08, PC 0x43db70. The first call also registers the sound globals."""
-    global _soundProto, _soundRegistered
-    if _soundProto is None:
-        _soundProto = ScriptSound()
-    if not _soundRegistered:
-        _soundRegistered = True
+    global _soundType, _soundTypeRegistered
+    if _soundType is None:
+        _soundType = ScriptSound()
+    if not _soundTypeRegistered:
+        _soundTypeRegistered = True
         SoundRegHelper().Run()
-    return _soundProto
+    return _soundType
 
 
 _soundAllSetProto: SoundAllSetProto | None = None
-
-
 def ScriptSound_AllSetProto() -> SoundAllSetProto:
     global _soundAllSetProto
     if _soundAllSetProto is None:
@@ -312,8 +294,6 @@ def ScriptSound_AllSetProto() -> SoundAllSetProto:
 
 
 _streamCount: "ScriptSound.ExposeStreamCount | None" = None
-
-
 def TFBMember_Sound_StreamCount() -> "ScriptSound.ExposeStreamCount":
     global _streamCount
     if _streamCount is None:
@@ -322,10 +302,7 @@ def TFBMember_Sound_StreamCount() -> "ScriptSound.ExposeStreamCount":
 
 
 _effectsVolume: "ScriptSound.ExposeEffectsVolume | None" = None
-
-
 def ScriptSound_GetEffectsVolume() -> int:
-    """PC 0x43dee0 (FUN_0043dee0 in TypeRegistryInit)"""
     global _effectsVolume
     if _effectsVolume is None:
         _effectsVolume = ScriptSound.ExposeEffectsVolume()
@@ -333,10 +310,7 @@ def ScriptSound_GetEffectsVolume() -> int:
 
 
 _musicVolume: "ScriptSound.ExposeMusicVolume | None" = None
-
-
 def ScriptSound_GetMusicVolume() -> int:
-    """PC 0x43df50 (FUN_0043df50 in TypeRegistryInit)"""
     global _musicVolume
     if _musicVolume is None:
         _musicVolume = ScriptSound.ExposeMusicVolume()
@@ -344,10 +318,7 @@ def ScriptSound_GetMusicVolume() -> int:
 
 
 _envType: "ScriptSound.ExposeEnvironmentType | None" = None
-
-
 def ScriptSound_GetEnvironmentType() -> int:
-    """PC 0x43dfc0"""
     global _envType
     if _envType is None:
         _envType = ScriptSound.ExposeEnvironmentType()
@@ -355,10 +326,7 @@ def ScriptSound_GetEnvironmentType() -> int:
 
 
 _envLevel: "ScriptSound.ExposeEnvironmentLevel | None" = None
-
-
 def ScriptSound_GetEnvironmentLevel() -> int:
-    """PC 0x43e030"""
     global _envLevel
     if _envLevel is None:
         _envLevel = ScriptSound.ExposeEnvironmentLevel()
@@ -366,15 +334,16 @@ def ScriptSound_GetEnvironmentLevel() -> int:
 
 
 class SoundRegHelper:
-    """PC 0x43e1b0: declares the sound globals, in this order."""
-
     def Run(self):
         ScriptSound_AllSetProto().ResolveOrDeclareSymbol(TFBType_Sound(), " ALL ", None)
-        TFBMember_Sound_StreamCount().ResolveOrDeclareSymbol(TFBType_Sound(), None, None)
+        TFBMember_Sound_StreamCount().ResolveOrDeclareSymbol(
+            TFBType_Sound(), None, None
+        )
         ScriptSound_GetEnvironmentType()
         ScriptSound_GetEnvironmentLevel()
-        # TODO: MediaPlay / MediaStop op prototypes ("play media" / "stop media"), not ported yet
+        # TODO: MediaPlay / MediaStop op prototypes
         # OpProto_MediaPlay().ResolveOrDeclareSymbol(TFBType_Sound(), None, None)
         # OpProto_MediaStop().ResolveOrDeclareSymbol(TFBType_Sound(), None, None)
+
 
 # endregion

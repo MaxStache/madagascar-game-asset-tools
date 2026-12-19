@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from .constants import LOCAL_BASE
 
-from .util import unwrap
+from .util import require
 
 from . import globals as gs
 
@@ -33,8 +33,8 @@ def NameHashNoCase(name: str | None) -> int:
 def BuildTypedName(
     _type: ScriptReference, name: str | None, valueType: ScriptReference | None
 ) -> str:
-    from .opcode import TFBType_OpCode
-    from .opbehavior import TFBType_Behavior
+    from .opcodes.opcode import TFBType_OpCode
+    from .opcodes.opbehavior import TFBType_Behavior
     from .typecheck import TFBIsTypeOf
 
     suffix = ""
@@ -49,11 +49,11 @@ def BuildTypedName(
             TFBIsTypeOf(_type, TFBType_OpCode()) == 0
             or _type.GetType() == TFBType_Behavior
         ):
-            name = unwrap(_type.GetName())
+            name = require(_type.GetName())
         else:
-            name = unwrap(_type.GetTypeName())
+            name = require(_type.GetTypeName())
 
-    typeTypeName = unwrap(_type.GetType()).GetTypeName()
+    typeTypeName = require(_type.GetType()).GetTypeName()
     return f"{name}::{typeTypeName}{suffix}"
 
 
@@ -129,4 +129,4 @@ def TFBGetSymbol(slot: int) -> ScriptReference | None:
         # flag = 1: declared but not bound yet
         return None if s.flag else s.obj
         
-    return unwrap(gs.TFB_CURRENT_SCRIPT).locals[slot - LOCAL_BASE];
+    return require(gs.TFB_CURRENT_SCRIPT).locals[slot - LOCAL_BASE];

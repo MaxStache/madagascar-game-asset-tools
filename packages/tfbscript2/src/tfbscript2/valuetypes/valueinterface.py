@@ -1,6 +1,6 @@
 from typing import override
 
-from .scriptreference import ScriptReference
+from ..scriptreference import ScriptReference
 
 
 class ValueInterface(ScriptReference):
@@ -10,7 +10,7 @@ class ValueInterface(ScriptReference):
 
     @override
     def GetType(self) -> "ScriptReference | None":
-        return TFBType_ValueInterface
+        return TFBType_ValueInterface()
 
     # --- end override
 
@@ -25,7 +25,7 @@ class ValueInterface(ScriptReference):
 
 class ValueOpRegistrar:
     def RegisterOps(self):
-        from .valuecheck import TFBType_ValueCheck
+        from ..opcodes.valuecheck import TFBType_ValueCheck
 
         # ExposeGenericValue
         # ValueInc

@@ -3,13 +3,13 @@ from typing import cast, override
 
 from madformats.lib.rw_basics import RwV3d
 
-from .util import unwrap
+from ..util import require
 from .anglemeasurement import TFBType_AngleMeasurement
 from .valueinterface import ValueInterface
 from .intmeasurement import TFBType_IntMeasurement
 from .positionmeasurement import PositionMeasurement, TFBType_PositionMeasurement
-from .scriptreference import ScriptReference
-from .typecheck import TFBIsTypeOf
+from ..scriptreference import ScriptReference
+from ..typecheck import TFBIsTypeOf
 
 
 @dataclass
@@ -44,7 +44,7 @@ class UserReference(PositionMeasurement):
     ) -> None:
         self.refCount = 0
         self.name = name
-        self.baseType = unwrap(type)
+        self.baseType = require(type)
         self.arrayCount = arrayCount
         self.value = UserReference_value()
         self.value.array.data = []
@@ -116,11 +116,11 @@ class UserReference(PositionMeasurement):
 
     @override
     def GetExposesOverride(self) -> list[type[ScriptReference]]:
-        return unwrap(self.GetBaseType()).GetExposesOverride()
+        return require(self.GetBaseType()).GetExposesOverride()
 
     @override
     def GetExposes(self) -> list[ScriptReference]:
-        return unwrap(self.GetBaseType()).GetExposes()
+        return require(self.GetBaseType()).GetExposes()
 
     @override
     def SetReferent(

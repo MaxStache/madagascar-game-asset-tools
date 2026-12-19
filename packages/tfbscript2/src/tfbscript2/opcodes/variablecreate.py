@@ -1,12 +1,12 @@
 from typing import override
 
-from .util import unwrap
+from ..util import require
 
-from .constants import COL_KEYWORD, W_LABEL, FLG_IsEditor
+from ..constants import COL_KEYWORD, W_LABEL, FLG_IsEditor
 
-from .referencereader import ParamDesc
+from ..referencereader import ParamDesc
 
-from . import globals as gs
+from .. import globals as gs
 from .opcode import OpCode
 
 class VariableCreate(OpCode):
@@ -21,7 +21,7 @@ class VariableCreate(OpCode):
 
     @override
     def Parse(self) -> int:
-        keyword = ParamDesc(unwrap(self.GetName()), COL_KEYWORD, W_LABEL)
+        keyword = ParamDesc(require(self.GetName()), COL_KEYWORD, W_LABEL)
         if FLG_IsEditor:
             gs.TFB_PARAM_DESCS.append(keyword)
 
@@ -30,15 +30,16 @@ class VariableCreate(OpCode):
 
         return 0
 
-    # TODO: REMOVE, NOT USED IN VAR CREATE 
     @override
     def Clone(self) -> OpCode | None:
-        print("!!!!! CLONED VAR CREATE")
-        op = VariableCreate(
-            flags=self.flags,
-        )
-        gs.TFB_SCRIPT_ARENA.append(op)
-        return op
+        if gs.EXTENDED_OP_CLONING:
+            op = VariableCreate(
+                flags=self.flags,
+            )
+            gs.TFB_SCRIPT_ARENA.append(op)
+            return op
+        else:
+            super().Clone()
     
     # --- end override
 

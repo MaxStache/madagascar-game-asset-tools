@@ -1,9 +1,9 @@
 from typing import override
 
-from .c_stdlib import FLT_MAX, rand
+from ..c_stdlib import FLT_MAX, rand
 
 from .intmeasurement import IntMeasurement
-from .scriptreference import ScriptReference
+from ..scriptreference import ScriptReference
 
 
 class ReferenceSet(IntMeasurement):

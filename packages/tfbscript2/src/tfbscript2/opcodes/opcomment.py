@@ -1,7 +1,8 @@
 from typing import override
 
-from . import globals as gs
-from .opcode import OpCode, TFBType_OpCode
+from .. import globals as gs
+from ..opcode import OpCode, TFBType_OpCode
+
 
 class OpComment(OpCode):
     text: str = ""
@@ -20,19 +21,24 @@ class OpComment(OpCode):
         if TFBType_OpCode != None:
             self.text = gs.gTfbParser.readPString()
 
-            print(f"\t-> {self.text}")
+            if gs.WRITE_VERBOSE_LOG:
+                print(
+                    f"\t\t-> {self.text.replace("\n", "\n\t\t  ")}"
+                )
         return 0
 
-    # TODO: REMOVE, NOT USED IN RELEASE
     @override
     def Clone(self) -> OpCode | None:
-        print("!!!!! CLONED OPCOMMENT")
-        op = OpComment(
-            flags=self.flags,
-        )
-        gs.TFB_SCRIPT_ARENA.append(op)
-        return op
-    
+        if gs.EXTENDED_OP_CLONING:
+            op = OpComment(
+                flags=self.flags,
+            )
+            gs.TFB_SCRIPT_ARENA.append(op)
+            return op
+        else:
+            super().Clone()
+
     # --- end override
+
 
 TFBType_OpComment = OpComment()

@@ -1,6 +1,6 @@
 from typing import override
 
-from .scriptreference import ScriptReference
+from ..scriptreference import ScriptReference
 from .floatmeasurement import FloatMeasurement
 from .anglemeasurement import AngleMeasurement
 from .vectormeasurement import VectorMeasurement, TFBType_VectorMeasurement

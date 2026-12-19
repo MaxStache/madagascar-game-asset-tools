@@ -127,7 +127,7 @@ def main(in_file, out_dir):
                     fName = remove_ext(fName, ".txd")
                     fName = remove_ext(fName, ".TXD")
                     fName += ".txd"
-                elif rwID == "rwaID_WAVEDICT": # TODO
+                elif rwID == "rwaID_WAVEDICT": # 
                     fName = remove_ext(fName, ".rws")
                     fName = remove_ext(fName, ".RWS")
                     fName += ".rws"

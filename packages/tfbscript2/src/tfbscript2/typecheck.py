@@ -1,5 +1,5 @@
-from .intmeasurement import TFBType_IntMeasurement
-from .referenceset import TFBType_ReferenceSet
+from .valuetypes.intmeasurement import TFBType_IntMeasurement
+from .valuetypes.referenceset import TFBType_ReferenceSet
 from .scriptreference import ScriptReference
 
 

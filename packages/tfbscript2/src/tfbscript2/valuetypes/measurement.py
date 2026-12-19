@@ -1,6 +1,6 @@
 from typing import override
 
-from .scriptreference import ScriptReference
+from ..scriptreference import ScriptReference
 from .valueinterface import TFBType_ValueInterface, ValueInterface
 
 

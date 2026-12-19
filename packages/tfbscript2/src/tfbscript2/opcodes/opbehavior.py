@@ -1,8 +1,8 @@
 from typing import override
 
-from .userreference import UserReference
-from . import globals as gs
-from .scriptreference import ScriptReference
+from ..valuetypes.userreference import UserReference
+from .. import globals as gs
+from ..scriptreference import ScriptReference
 from .opcode import OpBlock, TFBType_OpCode, OpCode
 
 

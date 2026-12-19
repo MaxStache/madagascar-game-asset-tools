@@ -1,12 +1,12 @@
 from typing import override
 
-from .file_structs import FileScriptRef
+from ..file_structs import FileScriptRef
 
 #from .constants import COL_KEYWORD, W_LABEL, FLG_IsEditor
 
-from .referencereader import ParamDesc
+from ..referencereader import ParamDesc
 
-from . import globals as gs
+from .. import globals as gs
 from .opcode import OpCode
 
 class ValueCheck(OpCode):
@@ -25,6 +25,8 @@ class ValueCheck(OpCode):
     def Parse(self) -> int:
         refReader = ParamDesc()
         self.lhs = refReader.ReadRef()
+
+        # TODO: IMP
 
         return 0
 

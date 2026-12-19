@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING, cast, override, final
 
-from .util import unwrap
+from .util import require
 
 from . import globals as gs
 
@@ -54,9 +54,9 @@ class ScriptReference(NamedObject):
     def ResolveOrDeclareSymbol(
         self, owner: NamedObject | None, name: str | None, valueType: "ScriptReference | None"
     ) -> int:
-        from .userreference import TFBType_UserReference, UserReference
-        from .referenceset import TFBType_ReferenceSet
-        from .opbehavior import OpBehavior
+        from .valuetypes.userreference import TFBType_UserReference, UserReference
+        from .valuetypes.referenceset import TFBType_ReferenceSet
+        from .opcodes.opbehavior import OpBehavior
         from .nametable import SymbolTableEntry
 
         if not gs.GUARD_TFB_GLOBAL_SYMBOLS:
@@ -93,9 +93,9 @@ class ScriptReference(NamedObject):
         idx = TFBFindGlobalSymbol(hashedName)
         if idx != -1:
             existing: ScriptReference = (
-                unwrap(gs.TFB_GLOBAL_SYMBOLS[idx].obj)
+                require(gs.TFB_GLOBAL_SYMBOLS[idx].obj)
                 if idx < LOCAL_BASE
-                else unwrap(gs.TFB_CURRENT_SCRIPT).locals[idx - LOCAL_BASE]
+                else require(gs.TFB_CURRENT_SCRIPT).locals[idx - LOCAL_BASE]
             )
             return -1 if existing == self else idx
 

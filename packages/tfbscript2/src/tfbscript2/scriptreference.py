@@ -1,12 +1,19 @@
 from typing import TYPE_CHECKING, cast, override, final
 
+
 from .util import require
 
 from . import globals as gs
 
 from .constants import LOCAL_BASE
 
-from .nametable import BuildTypedName, SymbolScope, NameHashNoCase, TFBFindGlobalSymbol, TFBGetSymbol
+from .nametable import (
+    BuildTypedName,
+    SymbolScope,
+    NameHashNoCase,
+    TFBFindGlobalSymbol,
+    TFBGetSymbol,
+)
 from .namedobject import NamedObject
 
 if TYPE_CHECKING:
@@ -52,10 +59,14 @@ class ScriptReference(NamedObject):
     # --- end virtual
 
     def ResolveOrDeclareSymbol(
-        self, owner: NamedObject | None, name: str | None, valueType: "ScriptReference | None"
+        self,
+        owner: NamedObject | None,
+        name: str | None,
+        valueType: "ScriptReference | None",
     ) -> int:
         from .valuetypes.userreference import TFBType_UserReference, UserReference
         from .valuetypes.referenceset import TFBType_ReferenceSet
+        from .valuetypes.userset import UserSet
         from .opcodes.opbehavior import OpBehavior
         from .nametable import SymbolTableEntry
 
@@ -72,12 +83,8 @@ class ScriptReference(NamedObject):
             created: ScriptReference | None = None
             if self == TFBType_UserReference:
                 created = UserReference(str(hashedName), valueType, None, 0)
-            elif self == TFBType_ReferenceSet:
-                # created = UserSet(hashedName, valueType)
-                # TODO: Imp, missing UserSet
-                raise NotImplementedError(
-                    "self == TFBType_ReferenceSet case not implemented in ResolveOrDeclareSymbol"
-                )
+            elif self == TFBType_ReferenceSet():
+                created = UserSet(str(hashedName), valueType)
             else:
                 b = OpBehavior(str(hashedName))
                 b.startPC = 0
@@ -103,20 +110,15 @@ class ScriptReference(NamedObject):
         flag: int = 0
         if self == TFBType_UserReference:
             obj = UserReference(str(hashedName), valueType, None, 0)
-        elif self == TFBType_ReferenceSet:
-            # obj = UserSet(hashedName, valueType)
-            # TODO: Imp, missing UserSet
-            raise NotImplementedError(
-                    "self == TFBType_ReferenceSet case not implemented in ResolveOrDeclareSymbol"
-            )  
+        elif self == TFBType_ReferenceSet():
+            obj = UserSet(str(hashedName), valueType)
         # TODO: Imp, missing TFBType_ScriptMessage
-        #elif self == TFBType_ScriptMessage:
+        # elif self == TFBType_ScriptMessage:
         #    pass
         else:
             obj = self
             if gs.TFB_BUILTIN_SYMBOL_COUNT != 0 and self.GetType() == self:
                 flag = 1
-
 
         idx = len(gs.TFB_GLOBAL_SYMBOLS)
         gs.TFB_GLOBAL_SYMBOLS.append(SymbolTableEntry(obj, flag, hashedName))
@@ -138,10 +140,12 @@ class ScriptReference(NamedObject):
         self, exposeClasses: list[type["ScriptReference"]]
     ) -> list["ScriptReference"]:
         cls = self.__class__
-        cache = cls.__dict__.get("_exposes")      # only this classes own cache, never a parents
+        cache = cls.__dict__.get(
+            "_exposes"
+        )  # only this classes own cache, never a parents
         if cache is None:
             cache = [c() for c in exposeClasses]
-            cls._exposes = cache                  # stored on this class only
+            cls._exposes = cache  # stored on this class only
         return cache
 
     def GetExposes(self) -> list["ScriptReference"]:

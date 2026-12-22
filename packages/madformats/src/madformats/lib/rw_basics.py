@@ -330,6 +330,21 @@ class RWColor32:
         write_u8(f, self.b)
         write_u8(f, self.a)
 
+    @staticmethod
+    def from_int(i: int) -> "RWColor32":
+        b = i.to_bytes(
+                4, "little", signed=True
+            )
+        return RWColor32(
+            b[0] & 0xFF,
+            b[1] & 0xFF,
+            b[2] & 0xFF,
+            b[3] & 0xFF
+        )
+
+    def to_int(self) -> int:
+        b = bytes((self.r & 0xFF, self.g & 0xFF, self.b & 0xFF, self.a & 0xFF))
+        return int.from_bytes(b, "little", signed=True)
 
 @dataclass()
 class RWSphere:

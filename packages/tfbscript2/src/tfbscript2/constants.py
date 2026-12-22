@@ -5,7 +5,6 @@ FLG_IsEditor = True
 COL_KEYWORD = 0xAA0000
 COL_WORD    = 0xFFFFFF
 COL_VALUE   = 0x616161
-W_LABEL     = 7
 
 class RefContstants(IntEnum):
     REF_LOCALS = 0x3FC0D
@@ -22,6 +21,7 @@ class BlockKind(IntEnum):
     BLOCK_SELF       = 2
     BLOCK_SUBSET     = 3
     BLOCK_ACTOR      = 4
+    BLOCK_IFELSE     = 5
     BLOCK_FIND       = 6
     BLOCK_EACH       = 0x65
 

@@ -5,6 +5,8 @@ from .valuetypes.valueinterface import TFBType_ValueInterface
 from .valuetypes.anglemeasurement import TFBType_AngleMeasurement
 from .valuetypes.userreference import TFBType_UserReference
 from .valuetypes.referenceset import TFBType_ReferenceSet
+from .valuetypes.colormeasurement import TFBType_ColorMeasurement
+from .valuetypes.scriptactor import TFBType_ScriptActor
 from .opcodes.opbehavior import TFBType_Behavior
 from .opcodes.opcode import TFBType_OpCode
 
@@ -34,21 +36,21 @@ class TypeRegistryInit:
 
         RegisterType(TFBType_ValueInterface())
         RegisterType(TFBType_AngleMeasurement)
-        # RegisterType(TFBType_Color());
+        RegisterType(TFBType_ColorMeasurement)
         # RegisterType(TFBType_TwoD());
-        RegisterType(TFBType_ReferenceSet)
+        RegisterType(TFBType_ReferenceSet())
         RegisterType(TFBType_UserReference)
         RegisterType(TFBType_OpCode())
         RegisterType(TFBType_Behavior)
-        # RegisterType(TFBType_getActor());
+        RegisterType(TFBType_ScriptActor())
         # RegisterType(TFBType_Message());
         RegisterType(TFBType_Sound())
         # RegisterType(TFBType_Camera());
         # RegisterType(TFBType_Controller());
-        # RegisterType(TFBType_Placement());
+        # RegisterType(TFBType_ScriptSprite)
         # RegisterType(TFBType_Light());
         # RegisterType(TFBType_Particle());
-        # RegisterType(TFBType_SurfaceAnim());
+        # RegisterType(TFBType_ScriptVertAnim());
         # RegisterType(TFBType_System());
 
         # FUN_0043dee0();

@@ -66,7 +66,7 @@ class VectorMeasurement(FloatMeasurement):
             return super().GetFloat(owner)
 
     @override
-    def GetName(self) -> str:
+    def GetName(self) -> str | None:
         return "distance"
 
     @override

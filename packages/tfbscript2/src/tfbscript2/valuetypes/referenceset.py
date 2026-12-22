@@ -18,13 +18,21 @@ class ReferenceSet(IntMeasurement):
         self.version = 0
         self.data: list[tuple[float, ScriptReference]] = [] 
 
+    def __copy__(self) -> "ReferenceSet":
+        # C++ copy constructor: copies the header, allocates a new array with the same entries
+        dst = ReferenceSet(self.sorted)
+        dst.count = self.count
+        dst.version = self.version
+        dst.data = list(self.data)
+        return dst
+
     @override
-    def GetName(self) -> str:
+    def GetName(self) -> str | None:
         return "set"
 
     @override
     def GetType(self) -> ScriptReference | None:
-        return TFBType_ReferenceSet
+        return TFBType_ReferenceSet()
 
     @override
     def GetKind(self) -> int:
@@ -84,7 +92,7 @@ class ReferenceSet(IntMeasurement):
 
         self.Clear()
 
-        if src.GetType() == TFBType_ReferenceSet:
+        if src.GetType() == TFBType_ReferenceSet():
             if not shuffle:
                 src.Sort()
 
@@ -98,4 +106,24 @@ class ReferenceSet(IntMeasurement):
         return self.count
 
 
-TFBType_ReferenceSet = ReferenceSet()
+_refSetType: ReferenceSet | None = None
+_refSetTypeRegistered: bool = False
+
+
+def TFBType_ReferenceSet() -> ReferenceSet:
+    global _refSetType, _refSetTypeRegistered
+    if _refSetType is None:
+        _refSetType = ReferenceSet()
+    if not _refSetTypeRegistered:
+        _refSetTypeRegistered = True
+        ReferenceSetRegHelper().Run()
+    return _refSetType
+
+
+class ReferenceSetRegHelper:
+    def Run(self):
+        # SetFindSub
+        # SetForEach
+        # SetMembershipChange
+        # SetMembershipCheck
+        pass

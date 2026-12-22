@@ -1,5 +1,9 @@
 from typing import override
 
+from ..util import require
+
+from ..referencereader import ParamDesc
+
 from ..valuetypes.userreference import UserReference
 from .. import globals as gs
 from ..scriptreference import ScriptReference
@@ -44,8 +48,9 @@ class OpBehavior(OpBlock):
 
     @override
     def Parse(self) -> int:
-        self.GetName()
-        self.GetKind()
+        ParamDesc.Text(
+            require(self.GetName()), 0x32AA00 if self.GetKind() != 0 else 0xFFFFFF
+        )
         return 0x10
 
     @override

@@ -26,3 +26,5 @@ class FloatMeasurement(IntMeasurement):
         return
     
     # --- end override
+
+TFBType_FloatMeasurement = FloatMeasurement()

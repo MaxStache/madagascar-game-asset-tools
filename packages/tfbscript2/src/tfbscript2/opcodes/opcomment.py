@@ -1,7 +1,9 @@
 from typing import override
 
+from ..referencereader import ParamDesc
+
 from .. import globals as gs
-from ..opcode import OpCode, TFBType_OpCode
+from .opcode import OpCode, TFBType_OpCode
 
 
 class OpComment(OpCode):
@@ -18,13 +20,10 @@ class OpComment(OpCode):
 
     @override
     def Parse(self) -> int:
-        if TFBType_OpCode != None:
-            self.text = gs.gTfbParser.readPString()
+        ParamDesc.Text("", 0xFFFFFF, TFBType_OpCode())
 
-            if gs.WRITE_VERBOSE_LOG:
-                print(
-                    f"\t\t-> {self.text.replace("\n", "\n\t\t  ")}"
-                )
+        if gs.WRITE_VERBOSE_LOG:
+            print(f"\t\t-> {self.text.replace('\n', '\n\t\t  ')}")
         return 0
 
     @override

@@ -11,14 +11,20 @@ if TYPE_CHECKING:
     from .scriptreference import ScriptReference
     from .referencereader import ParamDesc
 
-#-----"Defines"-----
+from .constants import FLG_IsEditor
+
+#-----REWRITE CONFIG-----
 
 EXTENDED_DEBUG_MODE: bool = True
 EXTENDED_OP_CLONING: bool = True
 
-WRITE_VERBOSE_LOG: bool = True
+WRITE_VERBOSE_LOG: bool = False
+
+EDITOR_BUILD: bool = FLG_IsEditor
+PRINT_PARAM_DESCS: bool = True
 
 #-------------------
+
 TFB_SCRIPT_ARENA: list[OpCode] = []
 TFB_CURRENT_INSTRUCTION_IDX: int = 0
 TFB_CURRENT_NEXT_INSTRUCTION_POS: int = 0

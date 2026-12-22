@@ -122,11 +122,35 @@ def TFBFindGlobalSymbol(nameHash: int) -> int:
             return i
     return -1
 
-def TFBGetSymbol(slot: int) -> ScriptReference | None:
+def TFBGetSymbol(slot: int, wantObject: bool = False) -> ScriptReference | None:
     if slot < LOCAL_BASE:
         s = gs.TFB_GLOBAL_SYMBOLS[slot]
 
         # flag = 1: declared but not bound yet
-        return None if s.flag else s.obj
+        return None if (s.flag == 1 and wantObject) else s.obj
         
     return require(gs.TFB_CURRENT_SCRIPT).locals[slot - LOCAL_BASE];
+
+def DbgSymbolName(slot: int) -> str:
+    from .constants import RefContstants
+
+    # Special refs: self, controller, each, ...
+    if slot >= RefContstants.REF_FOUND:
+        return "^" + RefContstants(slot).name.removeprefix("REF_").lower()
+
+    # Locals: one entry in locals per entry in the script's local scope table
+    if slot >= LOCAL_BASE:
+        i = slot - LOCAL_BASE
+        table = gs.TFB_SCOPES[1].table
+        return table[i].name if i < len(table) else f"<local #{i}>"
+
+    # Globals: match the symbol's name hash against the file's global name table
+    if slot >= len(gs.TFB_GLOBAL_SYMBOLS):
+        return f"<global #{slot}>"
+    s = gs.TFB_GLOBAL_SYMBOLS[slot]
+    for e in gs.TFB_SCOPES[0].table:
+        if e.nameHash == s.nameHash:
+            return e.name
+
+    # Built-in symbol (opcode, type, ...) that the script never named
+    return (s.obj.GetName() if s.obj is not None else None) or f"<global #{slot} {s.nameHash:08X}>"

@@ -79,7 +79,7 @@ class PositionMeasurement(VectorMeasurement):
             return super().GetFloat(owner)
 
     @override
-    def GetName(self) -> str:
+    def GetName(self) -> str | None:
         return "position"
 
     @override

@@ -1,7 +1,9 @@
 from dataclasses import dataclass, field
+import struct
 from typing import cast, override
 
-from madformats.lib.rw_basics import RwV3d
+from madformats.lib.rw_basics import RWColor32, RwV3d
+from ..valuetypes.colormeasurement import TFBType_ColorMeasurement
 
 from ..util import require
 from .anglemeasurement import TFBType_AngleMeasurement
@@ -18,12 +20,54 @@ class UserReference_array:
     index: int = field(default=0)
 
 
-@dataclass
 class UserReference_value:
-    array: UserReference_array = field(default_factory=UserReference_array)
-    i: int = field(default=0)
-    f: float = field(default=0)
-    vec: RwV3d = field(default_factory=RwV3d)
+    mem: bytearray
+    list: UserReference_array
+
+    def __init__(self, size=12) -> None:
+        self.mem = bytearray(size)
+        self.array = UserReference_array()
+
+    @property
+    def i(self) -> int:
+        return struct.unpack_from("<i", self.mem)[0]
+
+    @i.setter
+    def i(self, v: int):
+        struct.pack_into("<I", self.mem, 0, v & 0xFFFFFFFF)
+
+    @property
+    def f(self) -> float:
+        return struct.unpack_from("<f", self.mem)[0]
+
+    @f.setter
+    def f(self, v: float):
+        struct.pack_into("<f", self.mem, 0, v)
+
+    @property
+    def vec(self) -> RwV3d:
+        return RwV3d(*struct.unpack_from("<3f", self.mem))
+
+    @vec.setter
+    def vec(self, v: RwV3d):
+        struct.pack_into("<3f", self.mem, 0, v.x, v.y, v.z)
+
+    @property
+    def rgba(self) -> RWColor32:
+        return RWColor32(*self.mem[0:4])
+
+    @rgba.setter
+    def rgba(self, c: RWColor32):
+        self.mem[0:4] = bytes((c.r & 0xFF, c.g & 0xFF, c.b & 0xFF, c.a & 0xFF))
+
+
+# @dataclass
+# class UserReference_value:
+#    array: UserReference_array = field(default_factory=UserReference_array)
+#    i: int = field(default=0)
+#    f: float = field(default=0)
+#    vec: RwV3d = field(default_factory=RwV3d)
+#    rgba: RWColor32 = field(default_factory=RWColor32)
 
 
 class UserReference(PositionMeasurement):
@@ -59,8 +103,8 @@ class UserReference(PositionMeasurement):
         if self.baseType.GetType() in [
             TFBType_IntMeasurement,
             TFBType_AngleMeasurement,
-            # TODO: Color and TwoD measurement
-            # TFBType_ColorMeasurement,
+            # TODO: TwoD measurement
+            TFBType_ColorMeasurement,
             # TFBType_TwoDMeasurement,
             TFBType_PositionMeasurement,
         ]:

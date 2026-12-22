@@ -26,19 +26,29 @@ class ValueInterface(ScriptReference):
 class ValueOpRegistrar:
     def RegisterOps(self):
         from ..opcodes.valuecheck import TFBType_ValueCheck
+        from ..opcodes.valueset import TFBType_ValueSet
+        from ..opcodes.valueslide import TFBType_ValueSlide
 
         # ExposeGenericValue
         # ValueInc
         # ValueDec
-        # ValueSet
+        TFBType_ValueSet.ResolveOrDeclareSymbol(
+            TFBType_ValueInterface(),
+            None,
+            None,
+        )
         TFBType_ValueCheck.ResolveOrDeclareSymbol(
             TFBType_ValueInterface(),
             None,
             None,
         )
-        # ValueCheck
         # ValueLoop
-        # ValueSlide
+        TFBType_ValueSlide.ResolveOrDeclareSymbol(
+            TFBType_ValueInterface(),
+            None,
+            None,
+        )
+
 
 _valueInterfaceProto: ValueInterface | None = None
 

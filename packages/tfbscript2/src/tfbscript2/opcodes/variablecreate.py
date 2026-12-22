@@ -1,15 +1,19 @@
 from typing import override
 
-from ..util import require
+from ..file_structs import FileScriptRef
 
-from ..constants import COL_KEYWORD, W_LABEL, FLG_IsEditor
+from ..util import Ref, require
+
+from ..constants import COL_KEYWORD
 
 from ..referencereader import ParamDesc
 
 from .. import globals as gs
 from .opcode import OpCode
 
+
 class VariableCreate(OpCode):
+    variable: FileScriptRef
     # --- end values
 
     def __init__(self, flags: int = 0):
@@ -21,12 +25,9 @@ class VariableCreate(OpCode):
 
     @override
     def Parse(self) -> int:
-        keyword = ParamDesc(require(self.GetName()), COL_KEYWORD, W_LABEL)
-        if FLG_IsEditor:
-            gs.TFB_PARAM_DESCS.append(keyword)
+        ParamDesc.Text(require(self.GetName()), COL_KEYWORD, None)
 
-        refReader = ParamDesc()
-        refReader.ReadRef()
+        ParamDesc.Reference(Ref(self, "variable"), None)
 
         return 0
 
@@ -40,7 +41,8 @@ class VariableCreate(OpCode):
             return op
         else:
             super().Clone()
-    
+
     # --- end override
+
 
 TFBType_VariableCreate = VariableCreate()

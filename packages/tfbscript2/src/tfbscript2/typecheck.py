@@ -8,8 +8,8 @@ def TFBIsTypeOf(obj: ScriptReference | None, _type: ScriptReference) -> int:
 
     want = _type.GetType()
 
-    if obj.GetType() == TFBType_ReferenceSet:
-        if want == TFBType_ReferenceSet:
+    if obj.GetType() == TFBType_ReferenceSet():
+        if want == TFBType_ReferenceSet():
             return 1
         obj = TFBType_IntMeasurement
 

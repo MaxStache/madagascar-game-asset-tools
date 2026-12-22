@@ -1,21 +1,39 @@
+import copy
 from typing import override
 
-from ..file_structs import FileScriptRef
+from ..constants import COL_KEYWORD
 
-#from .constants import COL_KEYWORD, W_LABEL, FLG_IsEditor
+from ..util import Ref, require
 
-from ..referencereader import ParamDesc
+from ..valuetypes.valueinterface import TFBType_ValueInterface
+
+from ..file_structs import FileScriptRef, FileScriptValue
+
+# from .constants import COL_KEYWORD, W_LABEL, FLG_IsEditor
+
+from ..referencereader import ParamDesc, RelOpParam, ValueParam
 
 from .. import globals as gs
-from .opcode import OpCode
+from .opcode import OpCode, OpBlock
 
-class ValueCheck(OpCode):
-    lhs: FileScriptRef | None
+
+class ValueCheck(OpBlock):
+    lhs: FileScriptRef | None = None
+    relOp: int | None = None
+    rhs: FileScriptValue
     # --- end values
 
-    def __init__(self, flags: int = 0, lhs: FileScriptRef | None = None):
+    def __init__(
+        self,
+        flags: int = 0,
+        lhs: FileScriptRef | None = None,
+        relOp: int | None = None,
+        rhs: FileScriptValue | None = None,
+    ):
         super().__init__(flags)
         self.lhs = lhs
+        self.relOp = relOp
+        self.rhs = rhs if rhs is not None else FileScriptValue()
 
     @override
     def GetName(self) -> str | None:
@@ -23,22 +41,23 @@ class ValueCheck(OpCode):
 
     @override
     def Parse(self) -> int:
-        refReader = ParamDesc()
-        self.lhs = refReader.ReadRef()
+        ParamDesc.Text(require(self.GetName()), COL_KEYWORD, None)
 
-        # TODO: IMP
+        ParamDesc.Reference(Ref(self, "lhs"), TFBType_ValueInterface())
 
-        return 0
+        RelOpParam.RelOpParam(Ref(self, "relOp"))
+
+        ValueParam.ValueParam(Ref(self, "rhs"), require(gs.TFB_PARSED_REF_TYPE), "", 4)
+
+        return 0x18
 
     @override
     def Clone(self) -> OpCode | None:
-        op = ValueCheck(
-            flags=self.flags,
-            lhs=self.lhs,
-        )
+        op = ValueCheck(flags=self.flags, lhs=self.lhs, relOp=self.relOp, rhs=copy.deepcopy(self.rhs))
         gs.TFB_SCRIPT_ARENA.append(op)
         return op
-    
+
     # --- end override
+
 
 TFBType_ValueCheck = ValueCheck()

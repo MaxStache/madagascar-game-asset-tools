@@ -335,15 +335,17 @@ def ScriptSound_GetEnvironmentLevel() -> int:
 
 class SoundRegHelper:
     def Run(self):
+        from ..opcodes.mediaplay import TFBType_MediaPlay
+        from ..opcodes.mediastop import TFBType_MediaStop
+
         ScriptSound_AllSetProto().ResolveOrDeclareSymbol(TFBType_Sound(), " ALL ", None)
         TFBMember_Sound_StreamCount().ResolveOrDeclareSymbol(
             TFBType_Sound(), None, None
         )
         ScriptSound_GetEnvironmentType()
         ScriptSound_GetEnvironmentLevel()
-        # TODO: MediaPlay / MediaStop op prototypes
-        # OpProto_MediaPlay().ResolveOrDeclareSymbol(TFBType_Sound(), None, None)
-        # OpProto_MediaStop().ResolveOrDeclareSymbol(TFBType_Sound(), None, None)
+        TFBType_MediaPlay.ResolveOrDeclareSymbol(TFBType_Sound(), None, None)
+        TFBType_MediaStop.ResolveOrDeclareSymbol(TFBType_Sound(), None, None)
 
 
 # endregion

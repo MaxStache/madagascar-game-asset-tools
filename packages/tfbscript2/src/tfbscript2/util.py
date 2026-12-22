@@ -28,3 +28,27 @@ def stricmp(a: str | bytes, b: str | bytes) -> int:
         if c1 == 0 or c1 != c2:
             return c1 - c2
         i += 1
+
+
+def bgr_to_rgb(c: int) -> tuple[int, int, int]:
+    r = c & 0xFF
+    g = (c >> 8) & 0xFF
+    b = (c >> 16) & 0xFF
+    return r, g, b
+
+
+class Ref[T]:
+    def __init__(self, obj: object, key: str | int) -> None:
+        self.obj = obj
+        self.key = key
+
+    def get(self) -> T:
+        if isinstance(self.key, int):
+            return self.obj[self.key]  # type: ignore
+        return getattr(self.obj, self.key)
+
+    def set(self, value: T) -> None:
+        if isinstance(self.key, int):
+            self.obj[self.key] = value  # type: ignore
+        else:
+            setattr(self.obj, self.key, value)

@@ -1,0 +1,24 @@
+schema_version = "1.0.0"
+
+id = "madagascar_bsp"
+version = "0.1.0"
+name = "Madagascar BSP (RenderWare World)"
+tagline = "Import and export Madagascar (2005) level BSPs and collision"
+maintainer = "Max Stache"
+type = "add-on"
+
+website = "https://github.com/MaxStache/madagascar-game-asset-tools"
+tags = ["Import-Export"]
+
+blender_version_min = "4.2.0"
+
+license = ["SPDX:Apache-2.0"]
+
+# Filled in by scripts/build_blender_ext.py
+wheels = ["./wheels/madformats-0.1.3-py3-none-any.whl"]
+
+[permissions]
+files = "Read and write BSP worlds and the TXD textures next to them"
+
+[build]
+paths_exclude_pattern = ["__pycache__/", "/.git/", "*.pyc", ".*"]

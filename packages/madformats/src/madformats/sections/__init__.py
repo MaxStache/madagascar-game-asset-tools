@@ -53,6 +53,9 @@ from madformats.sections.TEXDICTIONARY_0016 import RW_TextureDictionary
 from madformats.sections.TEXTURE_0006 import RW_Texture
 from madformats.sections.TEXTURENATIVE_0015 import RW_TextureNative
 from madformats.sections.TFB.TFBMATERIAL_800000F6 import RW_TFB_TFBMaterial
+from madformats.sections.TFB.TFBSECTOR_800000D4 import RW_TFB_SectorExtD4
+from madformats.sections.TFB.TFBSECTOR_800000FE import RW_TFB_SectorExtFE
+from madformats.sections.TFB.TFBWORLD_800000B0 import RW_TFB_WorldExtB0
 from madformats.sections.TFB.TFBTEXTURE1_800000DD import RW_TFB_TFBTextureExt1
 from madformats.sections.USERDATAPLUGIN_011F import RW_UserDataPlugin
 from madformats.sections.WORLD_000B import RW_World
@@ -235,9 +238,9 @@ SECTION_REGISTRY: dict[int, type[RW_Section]] = {
     RWSectionType.rwID_rockstar_Breakable.value         : RW_Section_NotImplemented,
 
     # TFB
-    0x800000D4: RW_Section_NotImplemented, # found on atomic world sector    NO READER IN PC VERSION
-    0x800000FE: RW_Section_NotImplemented, # found on atomic world sector
-    0x800000B0: RW_Section_NotImplemented, # found on world
+    0x800000D4: RW_TFB_SectorExtD4, # found on atomic world sector    NO READER IN PC VERSION
+    0x800000FE: RW_TFB_SectorExtFE, # found on atomic world sector: per-vertex animation weights
+    0x800000B0: RW_TFB_WorldExtB0, # found on world: vertex animation definitions
     0x800000F6: RW_TFB_TFBMaterial, # found on material (in world)
     0x800000ED: RW_Section_NotImplemented, # found on atomic                 NO READER IN PC VERSION
     0x800000FD: RW_Section_NotImplemented, # found on atomic
@@ -276,6 +279,10 @@ __all__ = [
     "RW_Texture",
     "RW_TextureDictionary",
     "RW_TextureNative",
+    "RW_TFB_SectorExtD4",
+    "RW_TFB_SectorExtFE",
+    "RW_TFB_TFBMaterial",
+    "RW_TFB_WorldExtB0",
     "RW_UserDataPlugin",
     # RWA - RenderWare Audio
     "RW_WaveDict",

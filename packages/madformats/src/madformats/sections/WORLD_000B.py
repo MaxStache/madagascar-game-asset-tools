@@ -35,6 +35,7 @@ class RW_World_Struct(RW_Section):
     colSectorSize: int = 0  # uint32
     worldFlags: RpWorldFlags = field(default_factory=RpWorldFlags)
 
+    # RwBBox is stored sup (max) first, then inf (min).
     boxMax: RwV3d = field(default_factory=RwV3d)
     boxMin: RwV3d = field(default_factory=RwV3d)
 
@@ -169,8 +170,6 @@ class RW_World(RW_Section):
             )
 
         world.extension = RW_Extension.read(parser, parent=world)
-
-        world.struct.worldFlags.print()
 
         return world
 

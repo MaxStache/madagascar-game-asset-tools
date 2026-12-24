@@ -79,3 +79,6 @@ packages/tfbscript2/example_scripts/
 
 _MYNOTES.*
 *.decomp
+
+# Blender extension build output
+packages/blender_madagascar/wheels/

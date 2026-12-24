@@ -26,9 +26,12 @@ class RW_AtomicSector_Struct(RW_Section):
     numTriangles: int = 0  # u32
     numVertices: int = 0  # u32
 
-    boxMax: RwV3d = field(default_factory=RwV3d)
-    boxMin: RwV3d = field(default_factory=RwV3d)
+    # Tight bounding box, inf (min) first. ~ rwsrc world/babinwor.c
+    boxInf: RwV3d = field(default_factory=RwV3d)
+    boxSup: RwV3d = field(default_factory=RwV3d)
 
+    # RW marks this "unused but retains same struct size"; shipped files hold
+    # uninitialised memory here. Kept as read, 0 for newly built sectors.
     collSectorPresent: int = 0  # u32
     unused: int = 0  # u32 always 0 in tested files
 
@@ -71,8 +74,8 @@ class RW_AtomicSector_Struct(RW_Section):
         atsec_s.numTriangles = parser.readUint32()
         atsec_s.numVertices = parser.readUint32()
 
-        atsec_s.boxMax = RwV3d.read(parser)
-        atsec_s.boxMin = RwV3d.read(parser)
+        atsec_s.boxInf = RwV3d.read(parser)
+        atsec_s.boxSup = RwV3d.read(parser)
 
         atsec_s.collSectorPresent = parser.readUint32()
         atsec_s.unused = parser.readUint32()
@@ -140,8 +143,8 @@ class RW_AtomicSector_Struct(RW_Section):
         write_u32(buf, self.numTriangles)
         write_u32(buf, self.numVertices)
 
-        self.boxMax.write(buf)
-        self.boxMin.write(buf)
+        self.boxInf.write(buf)
+        self.boxSup.write(buf)
 
         write_u32(buf, self.collSectorPresent)
         write_u32(buf, self.unused)

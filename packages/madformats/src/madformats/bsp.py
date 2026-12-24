@@ -40,3 +40,17 @@ def loads_bsp(data: bytes) -> RW_World:
     parser = Parser(data, endian="little")
 
     return RW_World.read(parser, parent=None)
+
+
+def dumps_bsp(world: RW_World, stamp: int | None = None) -> bytes:
+    """Serialise a world. ``stamp`` defaults to the world's own library stamp."""
+    import io
+
+    buf = io.BytesIO()
+    world.write(buf, stamp if stamp is not None else world.header.library_id_stamp)
+    return buf.getvalue()
+
+
+def save_bsp(world: RW_World, filepath: str | Path, stamp: int | None = None) -> None:
+    """Write a world to disk (see dumps_bsp)."""
+    Path(filepath).write_bytes(dumps_bsp(world, stamp))

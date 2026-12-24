@@ -62,6 +62,8 @@ markers = [
 members = [
     "packages/*",
 ]
+# Blender extension, not a Python package (built by scripts/build_blender_ext.py)
+exclude = ["packages/blender_madagascar"]
 
 [tool.uv.sources]
 madlysimple = { workspace = true }

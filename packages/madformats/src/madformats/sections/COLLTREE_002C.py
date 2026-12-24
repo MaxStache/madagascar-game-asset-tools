@@ -341,6 +341,143 @@ class _CollTreeBuilder:
         )
 
 
+class _CollTreeBuilderFast(_CollTreeBuilder):
+    """Same output as _CollTreeBuilder, with numpy for large nodes.
+
+    Most nodes hold only a handful of triangles, where numpy's per-call
+    overhead loses against plain Python, so nodes below ``NUMPY_MIN_POLYS``
+    run the inherited pure-Python code. Results are identical either way:
+    the arithmetic is float64 in both paths and every sort is stable.
+    """
+
+    __slots__ = ("_fast", "np_tris", "np_verts")
+
+    NUMPY_MIN_POLYS = 48
+
+    def __init__(
+        self,
+        verts: Sequence[tuple[float, float, float]],
+        tris: Sequence[tuple[int, int, int]],
+    ) -> None:
+        import numpy as np
+
+        super().__init__(verts, tris)
+        self.np_verts = np.asarray(verts, dtype=np.float64).reshape(-1, 3)
+        self.np_tris = np.asarray(tris, dtype=np.int64).reshape(-1, 3)
+        self._fast = False
+
+    # The node size decides the code path. generate() sets it before the
+    # plane search and the final clip of that node, and only then recurses.
+    def generate(self, off, cnt, inf, sup, depth):  # type: ignore[override]
+        self._fast = cnt >= self.NUMPY_MIN_POLYS
+        return super().generate(off, cnt, inf, sup, depth)
+
+    def _np_tri_coords(self, off: int, cnt: int, axis: int):
+        import numpy as np
+
+        idx = np.fromiter(self.polys[off : off + cnt], dtype=np.int64, count=cnt)
+        return self.np_verts[self.np_tris[idx], axis]  # (cnt, 3)
+
+    @staticmethod
+    def _np_stats(tc, value: float):
+        """Vectorised _clip_stats. Returns (n_l, n_r, l_val, r_val, left_mask)."""
+        import numpy as np
+
+        d = tc - value
+        all_left = (d <= 0.0).all(axis=1)
+        all_right = (d >= 0.0).all(axis=1)
+        dist_left = np.maximum((-d).max(axis=1), 0.0)
+        dist_right = np.maximum(d.max(axis=1), 0.0)
+        straddle = ~all_left & ~all_right
+        to_right = dist_right > dist_left
+        left = (all_left & ~all_right) | (straddle & ~to_right)
+
+        n_l = int(left.sum())
+        n_r = len(left) - n_l
+        sl = straddle & left
+        sr = straddle & ~left
+        overlap_left = float(dist_right[sl].max()) if sl.any() else 0.0
+        overlap_right = float(dist_left[sr].max()) if sr.any() else 0.0
+        return n_l, n_r, value + overlap_left, value - overlap_right, left
+
+    def _set_clip_codes(self, sortv, axis, value):  # type: ignore[override]
+        if not self._fast:  # only the pure-Python _clip_stats reads them
+            super()._set_clip_codes(sortv, axis, value)
+
+    def _clip_stats(self, off, cnt, axis, value):  # type: ignore[override]
+        if not self._fast:
+            return super()._clip_stats(off, cnt, axis, value)
+        n_l, n_r, l_val, r_val, left = self._np_stats(
+            self._np_tri_coords(off, cnt, axis), value
+        )
+        return n_l, n_r, l_val, r_val, [1 if x else 2 for x in left.tolist()]
+
+    def _find_dividing_plane(self, sortv, off, cnt, inf, sup):  # type: ignore[override]
+        if not self._fast:
+            return super()._find_dividing_plane(sortv, off, cnt, inf, sup)
+
+        import numpy as np
+
+        verts = self.np_verts
+        vsize = [sup[a] - inf[a] for a in range(3)]
+        max_axis = max(range(3), key=lambda a: vsize[a])
+        sv = np.asarray(sortv, dtype=np.int64)
+        n = len(sv)
+
+        best: tuple[int, float] | None = None
+        best_score = float("inf")
+
+        for axis in range(3):
+            if vsize[axis] <= 0.0:
+                continue
+            extent_score = _fuzzy_extent_score(vsize[axis], vsize[max_axis])
+
+            coords = verts[sv, axis]
+            order = sv[np.argsort(coords, kind="stable")]
+            ocoords = verts[order, axis]
+            median = float(ocoords[n >> 1])
+            lo_q = n >> 2
+            hi_q = (n >> 1) + (n >> 2)
+            iqr = float(ocoords[hi_q]) - float(ocoords[lo_q])
+
+            if iqr < _RANGEEPS * vsize[max_axis]:
+                lo_q = hi_q = n >> 1
+                quant = 0.0
+            else:
+                quant = _MAXCLOSESTCHECK / iqr
+                band = order[lo_q : hi_q + 1]
+                key = np.abs(median - verts[band, axis])
+                order[lo_q : hi_q + 1] = band[np.argsort(key, kind="stable")]
+
+            tc = self._np_tri_coords(off, cnt, axis)
+            values = verts[order[lo_q : hi_q + 1], axis].tolist()
+
+            last_quant = -1
+            uniq = _MAXCLOSESTCHECK
+            for try_value in values:
+                if uniq <= 0:
+                    break
+                quant_value = int(try_value * quant)
+                if quant_value != last_quant:
+                    n_l, n_r, l_val, r_val, _ = self._np_stats(tc, try_value)
+                    if n_l and n_r:
+                        score = (
+                            (
+                                (l_val - inf[axis]) * _average_tree_depth(n_l)
+                                + (sup[axis] - r_val) * _average_tree_depth(n_r)
+                            )
+                            / vsize[axis]
+                            * extent_score
+                        )
+                        if score < best_score:
+                            best_score = score
+                            best = (axis, try_value)
+                    last_quant = quant_value
+                    uniq -= 1
+
+        return best
+
+
 def _flatten(root: tuple) -> list[RpCollSplit]:  # type: ignore
     """CreateCollTreeFromBuildTree() - pre-order, left subtree before right."""
     splits: list[RpCollSplit] = []
@@ -414,6 +551,7 @@ class RW_CollTreeStruct(RW_Section):
         vertices: Sequence[RwV3d],
         triangles: Sequence[RW_Triangle],
         sort_triangles: bool = True,
+        fast: bool = True,
     ) -> "RW_CollTreeStruct":
         """Generate a collision tree from a triangle list.
 
@@ -428,6 +566,8 @@ class RW_CollTreeStruct(RW_Section):
 
         sort_triangles=False keeps your triangle order and stores the mapping
         in the tree, setting rpCOLLTREE_USEMAP.
+
+        fast=True uses the numpy-accelerated builder (identical output).
         """
         verts = [(v.x, v.y, v.z) for v in vertices]
         tris = [(t.vertex1, t.vertex2, t.vertex3) for t in triangles]
@@ -440,7 +580,7 @@ class RW_CollTreeStruct(RW_Section):
         inf = [min(v[a] for v in verts) for a in range(3)]
         sup = [max(v[a] for v in verts) for a in range(3)]
 
-        builder = _CollTreeBuilder(verts, tris)
+        builder = (_CollTreeBuilderFast if fast else _CollTreeBuilder)(verts, tris)
         root = builder.generate(0, len(tris), inf, sup, 0)  # type: ignore
         splits = _flatten(root)
 
@@ -554,6 +694,11 @@ class RW_CollTree(RW_Section):
 
     struct: RW_CollTreeStruct = field(default_factory=RW_CollTreeStruct)
 
+    # Shipped Col BSPs write the collision chunks with a different library
+    # build than the world (0x1C02000F vs 0x1C020016). Stamps as read are
+    # reused on write; freshly built trees use the caller's stamp.
+    read_stamps: tuple[int, int] | None = field(default=None, repr=False)
+
     @classmethod
     def build(
         cls,
@@ -581,6 +726,10 @@ class RW_CollTree(RW_Section):
         )
 
         colltree.struct = RW_CollTreeStruct.read(parser)
+        colltree.read_stamps = (
+            colltree.header.library_id_stamp,
+            colltree.struct.header.library_id_stamp,
+        )
 
         return colltree
 
@@ -589,7 +738,7 @@ class RW_CollTree(RW_Section):
         inner_header = RWHeader(
             type=RWSectionType.rwID_STRUCT.value,
             size=len(body),
-            library_id_stamp=stamp,
+            library_id_stamp=self.read_stamps[1] if self.read_stamps else stamp,
         )
         return inner_header.pack() + body
 
@@ -600,7 +749,7 @@ class RW_CollTree(RW_Section):
         rw_header = RWHeader(
             type=RWSectionType.rwID_COLLTREE.value,
             size=len(buf),
-            library_id_stamp=stamp,
+            library_id_stamp=self.read_stamps[0] if self.read_stamps else stamp,
         )
         f.write(rw_header.pack())
         f.write(buf)

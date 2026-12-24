@@ -1,0 +1,315 @@
+Read a file stream
+
+════════════════════ Sector 0 ════════════════════
+Length: 320 Type: 1820 (sf_PlacementNew)
+Data:
+    LevelHub Count:1
+    CTFBWorld Count:1
+    CTFBModel Count:44
+    CProtoActor Count:122
+    SpriteManager Count:1
+    SpriteObject Count:559
+    AssetHub Count:1
+    CTFBSound Count:176
+    CameraData Count:30
+    CFXPartSpray Count:6
+    CDirectorsCamera Count:1
+    GameCamera Count:1
+    TFBShadowCamera Count:1
+    ShadowRender Count:1
+    CFXColorLight Count:8
+    RadarRender Count:1
+    CFXMotionBlur Count:1
+
+════════════════════ Sector 1 ════════════════════
+Length: 3810840 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 192
+	- Data Size: 3810640
+	  Asset Name: TD_LEVEL FOLDER
+	- Asset GUID: cc45b4fc-205a-4ee7-9f7f-220f0508e533
+	  Asset Type: rwID_TEXDICTIONARY
+	  Asset File: c:\madagascar\content\data\xml\golf\build output\xbox\texture dictionary\{89fa52ba-2382-4647-ba62-bfbd81306da8}.txd
+	  Asset Dependecies: 
+
+════════════════════ Sector 2 ════════════════════
+Length: 212 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 164
+	- Data Size: 40
+	  Asset Name: LANG_English
+	- Asset GUID: 0f43fe19-012a-436c-a78a-a21164ab2f64
+	  Asset Type: rwID_TEXDICTIONARY
+	  Asset File: C:\Madagascar\Content\Data\XML\golf\Build Output\xbox\Texture Dictionary\English.txd
+	  Asset Dependecies: 
+
+════════════════════ Sector 3 ════════════════════
+Length: 12088 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 200
+	- Data Size: 11880
+	  Asset Name: golf_21_Sky
+	- Asset GUID: 037f38e5-cb7d-4fe5-9236-99877c3af692
+	  Asset Type: rwID_WORLD
+	  Asset File: C:\Madagascar\Content\Data\XML\golf\Build Output\xbox\Target Resources\{037F38E5-CB7D-4FE5-9236-99877C3AF692}.bsp
+	  Asset Dependecies: Levels\Golf\Textures\
+
+════════════════════ Sector 4 ════════════════════
+Length: 551592 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 200
+	- Data Size: 551383
+	  Asset Name: golf_21_Col
+	- Asset GUID: 8d63f0d1-a200-427a-8010-bac03a6a1be8
+	  Asset Type: rwID_WORLD
+	  Asset File: C:\Madagascar\Content\Data\XML\golf\Build Output\xbox\Target Resources\{8D63F0D1-A200-427A-8010-BAC03A6A1BE8}.bsp
+	  Asset Dependecies: Levels\Golf\Textures\
+
+════════════════════ Sector 5 ════════════════════
+Length: 2185484 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 184
+	- Data Size: 2185290
+	  Asset Name: WavDictXBOX
+	- Asset GUID: d015a401-684c-4bca-ad15-8f1347ac3e09
+	  Asset Type: rwaID_WAVEDICT
+	  Asset File: C:\Madagascar\Content\Data\XML\golf\Build Output\xbox\Target Resources\{D015A401-684C-4BCA-AD15-8F1347AC3E09}.rws
+	  Asset Dependecies: 
+
+════════════════════ Sector 6 ════════════════════
+Length: 6484 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 180
+	- Data Size: 6294
+	  Asset Name: English
+	- Asset GUID: f4ac884d-3d37-4077-a4d9-c995ba833fef
+	  Asset Type: TextStringDict
+	  Asset File: C:\Madagascar\Content\Data\XML\golf\Build Output\xbox\Target Resources\{F4AC884D-3D37-4077-A4D9-C995BA833FEF}.txl
+	  Asset Dependecies: 
+
+════════════════════ Sector 7 ════════════════════
+Length: 4656 Type: 1796 (sf_CreateEntity)
+Create Entity Call:
+	Behaviour:	LevelHub
+	Entity ID:	{4ff09ce7-ae8f-44b4-8ebc-0a408f97e699}
+	Class:	CSystemCommands
+		CMD 0: Attach Asset {037f38e5-cb7d-4fe5-9236-99877c3af692} ( rwID_WORLD - golf_21_Sky ) 
+		CMD 0: Attach Asset {8d63f0d1-a200-427a-8010-bac03a6a1be8} ( rwID_WORLD - golf_21_Col ) 
+		CMD 0: Attach Asset {d015a401-684c-4bca-ad15-8f1347ac3e09} ( rwaID_WAVEDICT - WavDictXBOX ) 
+		CMD 0: Attach Asset {f4ac884d-3d37-4077-a4d9-c995ba833fef} ( TextStringDict - English ) 
+	Class:	CTFBCommand
+		Attribute   0: [Level Hub   ][4C 65 76 65 6C 20 48 75 62 00 BF BF]
+	Class:	LevelHub
+		Attribute   1: [        1st_Place   ][00 00 00 00 00 00 00 00 31 73 74 5F 50 6C 61 63 65 00 BF BF]
+		Attribute   1: [        2nd_Place   ][00 00 00 00 00 00 00 00 32 6E 64 5F 50 6C 61 63 65 00 BF BF]
+		Attribute   1: [        3rd_Place   ][00 00 00 00 00 00 00 00 33 72 64 5F 50 6C 61 63 65 00 BF BF]
+		Attribute   1: [        4th_Place   ][00 00 00 00 00 00 00 00 34 74 68 5F 50 6C 61 63 65 00 BF BF]
+		Attribute   1: [        5th_Place   ][00 00 00 00 00 00 00 00 35 74 68 5F 50 6C 61 63 65 00 BF BF]
+		Attribute   1: [        6th_Place   ][00 00 00 00 00 00 00 00 36 74 68 5F 50 6C 61 63 65 00 BF BF]
+		Attribute   1: [        Current_Hole    ][00 00 00 00 00 00 00 00 43 75 72 72 65 6E 74 5F 48 6F 6C 65 00 BF BF BF]
+		Attribute   1: [        Current_Player  ][00 00 00 00 00 00 00 00 43 75 72 72 65 6E 74 5F 50 6C 61 79 65 72 00 BF]
+		Attribute   1: [        Num_Players_Not_In_Hole ][00 00 00 00 00 00 00 00 4E 75 6D 5F 50 6C 61 79 65 72 73 5F 4E 6F 74 5F 49 6E 5F 48 6F 6C 65 00]
+		Attribute   1: [        Number_Of_Players   ][00 00 00 00 00 00 00 00 4E 75 6D 62 65 72 5F 4F 66 5F 50 6C 61 79 65 72 73 00 BF BF]
+		Attribute   1: [        Par_Hole_1  ][03 00 00 00 00 00 00 00 50 61 72 5F 48 6F 6C 65 5F 31 00 BF]
+		Attribute   1: [        Par_Hole_2  ][03 00 00 00 00 00 00 00 50 61 72 5F 48 6F 6C 65 5F 32 00 BF]
+		Attribute   1: [        Par_Hole_3  ][03 00 00 00 00 00 00 00 50 61 72 5F 48 6F 6C 65 5F 33 00 BF]
+		Attribute   1: [        Par_Hole_4  ][04 00 00 00 00 00 00 00 50 61 72 5F 48 6F 6C 65 5F 34 00 BF]
+		Attribute   1: [        Par_Hole_5  ][03 00 00 00 00 00 00 00 50 61 72 5F 48 6F 6C 65 5F 35 00 BF]
+		Attribute   1: [        Par_Hole_6  ][04 00 00 00 00 00 00 00 50 61 72 5F 48 6F 6C 65 5F 36 00 BF]
+		Attribute   1: [        Par_Hole_7  ][04 00 00 00 00 00 00 00 50 61 72 5F 48 6F 6C 65 5F 37 00 BF]
+		Attribute   1: [        Par_Hole_8  ][03 00 00 00 00 00 00 00 50 61 72 5F 48 6F 6C 65 5F 38 00 BF]
+		Attribute   1: [        Par_Hole_9  ][03 00 00 00 00 00 00 00 50 61 72 5F 48 6F 6C 65 5F 39 00 BF]
+		Attribute   1: [        Player_1_Putts  ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 31 5F 50 75 74 74 73 00 BF]
+		Attribute   1: [        Player_2_Putts  ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 32 5F 50 75 74 74 73 00 BF]
+		Attribute   1: [        Player_3_Putts  ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 33 5F 50 75 74 74 73 00 BF]
+		Attribute   1: [        Player_4_Putts  ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 34 5F 50 75 74 74 73 00 BF]
+		Attribute   1: [        Player_5_Putts  ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 35 5F 50 75 74 74 73 00 BF]
+		Attribute   1: [        Player_6_Putts  ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 36 5F 50 75 74 74 73 00 BF]
+		Attribute   1: [        Player_1_Total_Score    ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 31 5F 54 6F 74 61 6C 5F 53 63 6F 72 65 00 BF BF BF]
+		Attribute   1: [        Player_2_Total_Score    ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 32 5F 54 6F 74 61 6C 5F 53 63 6F 72 65 00 BF BF BF]
+		Attribute   1: [        Player_3_Total_Score    ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 33 5F 54 6F 74 61 6C 5F 53 63 6F 72 65 00 BF BF BF]
+		Attribute   1: [        Player_4_Total_Score    ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 34 5F 54 6F 74 61 6C 5F 53 63 6F 72 65 00 BF BF BF]
+		Attribute   1: [        Player_5_Total_Score    ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 35 5F 54 6F 74 61 6C 5F 53 63 6F 72 65 00 BF BF BF]
+		Attribute   1: [        Player_6_Total_Score    ][00 00 00 00 00 00 00 00 50 6C 61 79 65 72 5F 36 5F 54 6F 74 61 6C 5F 53 63 6F 72 65 00 BF BF BF]
+		Attribute   1: [        Pointer_Direction   ][00 00 00 00 00 00 00 00 50 6F 69 6E 74 65 72 5F 44 69 72 65 63 74 69 6F 6E 00 BF BF]
+		Attribute   1: [        Putt_Strength   ][00 00 00 00 00 00 00 00 50 75 74 74 5F 53 74 72 65 6E 67 74 68 00 BF BF]
+		Attribute   1: [        Sign_Movement_Direction ][00 00 00 00 00 00 00 00 53 69 67 6E 5F 4D 6F 76 65 6D 65 6E 74 5F 44 69 72 65 63 74 69 6F 6E 00]
+		Attribute   1: [        Sign_Rotation_Direction ][00 00 00 00 00 00 00 00 53 69 67 6E 5F 52 6F 74 61 74 69 6F 6E 5F 44 69 72 65 63 74 69 6F 6E 00]
+		Attribute   1: [        Sign_Wobble_State   ][00 00 00 00 00 00 00 00 53 69 67 6E 5F 57 6F 62 62 6C 65 5F 53 74 61 74 65 00 BF BF]
+		Attribute   1: [        Stage_Hole_Preview  ][00 00 00 00 00 00 00 00 53 74 61 67 65 5F 48 6F 6C 65 5F 50 72 65 76 69 65 77 00 BF]
+		Attribute   1: [        Signal_AA   ][00 00 00 00 00 00 00 00 53 69 67 6E 61 6C 5F 41 41 00 BF BF]
+		Attribute   1: [        Signal_VB   ][00 00 00 00 00 00 00 00 53 69 67 6E 61 6C 5F 56 42 00 BF BF]
+		Attribute   1: [        Ball_Motionless_Timer   ][00 00 00 00 00 00 00 00 42 61 6C 6C 5F 4D 6F 74 69 6F 6E 6C 65 73 73 5F 54 69 6D 65 72 00 BF BF]
+		Attribute   1: [        temp_putt_strength  ][00 00 00 00 00 00 00 00 74 65 6D 70 5F 70 75 74 74 5F 73 74 72 65 6E 67 74 68 00 BF]
+		Attribute   1: [        teleport_disabled?  ][00 00 00 00 00 00 00 00 74 65 6C 65 70 6F 72 74 5F 64 69 73 61 62 6C 65 64 3F 00 BF]
+		Attribute   1: [        car_spawn_time_min  ][02 00 00 00 00 00 00 00 63 61 72 5F 73 70 61 77 6E 5F 74 69 6D 65 5F 6D 69 6E 00 BF]
+		Attribute   1: [        car_spawn_time_random   ][04 00 00 00 00 00 00 00 63 61 72 5F 73 70 61 77 6E 5F 74 69 6D 65 5F 72 61 6E 64 6F 6D 00 BF BF]
+		Attribute   1: [        car_spawn_max   ][00 00 00 00 00 00 00 00 63 61 72 5F 73 70 61 77 6E 5F 6D 61 78 00 BF BF]
+		Attribute   1: [        IO_Error    ][00 00 00 00 00 00 00 00 49 4F 5F 45 72 72 6F 72 00 BF BF BF]
+		Attribute   1: [        button_prompts  ][00 00 00 00 87 00 00 00 62 75 74 74 6F 6E 5F 70 72 6F 6D 70 74 73 00 BF]
+		Attribute   1: [        player_1_golfer ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 31 5F 67 6F 6C 66 65 72 00]
+		Attribute   1: [        player_2_golfer ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 32 5F 67 6F 6C 66 65 72 00]
+		Attribute   1: [        player_3_golfer ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 33 5F 67 6F 6C 66 65 72 00]
+		Attribute   1: [        player_4_golfer ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 34 5F 67 6F 6C 66 65 72 00]
+		Attribute   1: [        player_5_golfer ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 35 5F 67 6F 6C 66 65 72 00]
+		Attribute   1: [        player_6_golfer ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 36 5F 67 6F 6C 66 65 72 00]
+		Attribute   1: [        HUD_players ][00 00 00 00 87 00 00 00 48 55 44 5F 70 6C 61 79 65 72 73 00]
+		Attribute   1: [        packed_bits ][08 00 00 00 00 00 00 00 70 61 63 6B 65 64 5F 62 69 74 73 00]
+		Attribute   1: [        MAX_CAR_DISTANCE    ][82 00 00 00 00 00 00 00 4D 41 58 5F 43 41 52 5F 44 49 53 54 41 4E 43 45 00 BF BF BF]
+		Attribute   1: [        cars_alive  ][00 00 00 00 00 00 00 00 63 61 72 73 5F 61 6C 69 76 65 00 BF]
+		Attribute   1: [        player_1_gameplay   ][00 00 00 00 07 00 00 00 70 6C 61 79 65 72 5F 31 5F 67 61 6D 65 70 6C 61 79 00 BF BF]
+		Attribute   1: [        player_2_gameplay   ][00 00 00 00 07 00 00 00 70 6C 61 79 65 72 5F 32 5F 67 61 6D 65 70 6C 61 79 00 BF BF]
+		Attribute   1: [        player_3_gameplay   ][00 00 00 00 07 00 00 00 70 6C 61 79 65 72 5F 33 5F 67 61 6D 65 70 6C 61 79 00 BF BF]
+		Attribute   1: [        player_4_gameplay   ][00 00 00 00 07 00 00 00 70 6C 61 79 65 72 5F 34 5F 67 61 6D 65 70 6C 61 79 00 BF BF]
+		Attribute   1: [        player_5_gameplay   ][00 00 00 00 07 00 00 00 70 6C 61 79 65 72 5F 35 5F 67 61 6D 65 70 6C 61 79 00 BF BF]
+		Attribute   1: [        player_6_gameplay   ][00 00 00 00 07 00 00 00 70 6C 61 79 65 72 5F 36 5F 67 61 6D 65 70 6C 61 79 00 BF BF]
+		Attribute   1: [        Best_Score_Value    ][00 00 00 00 00 00 00 00 42 65 73 74 5F 53 63 6F 72 65 5F 56 61 6C 75 65 00 BF BF BF]
+		Attribute   1: [        Best_Score_Golfer_Index ][00 00 00 00 00 00 00 00 42 65 73 74 5F 53 63 6F 72 65 5F 47 6F 6C 66 65 72 5F 49 6E 64 65 78 00]
+		Attribute   1: [        player_has_coin_magnet? ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 63 6F 69 6E 5F 6D 61 67 6E 65 74 3F 00]
+		Attribute   1: [        Double Life Tikis Enabled?  ][00 00 00 00 00 00 00 00 44 6F 75 62 6C 65 20 4C 69 66 65 20 54 69 6B 69 73 20 45 6E 61 62 6C 65 64 3F 00 BF]
+		Attribute   1: [        player_has_flaming_footprints?  ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 66 6C 61 6D 69 6E 67 5F 66 6F 6F 74 70 72 69 6E 74 73 3F 00 BF]
+		Attribute   1: [        player_has_golf?    ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 67 6F 6C 66 3F 00 BF BF BF]
+		Attribute   1: [        player_has_rave?    ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 72 61 76 65 3F 00 BF BF BF]
+		Attribute   1: [        player_has_shuffle? ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 73 68 75 66 66 6C 65 3F 00]
+		Attribute   1: [        player_has_echo_chamber?    ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 65 63 68 6F 5F 63 68 61 6D 62 65 72 3F 00 BF BF BF]
+		Attribute   1: [        player_has_tranquilized?    ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 74 72 61 6E 71 75 69 6C 69 7A 65 64 3F 00 BF BF BF]
+		Attribute   1: [        player_has_golf_3_players?  ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 67 6F 6C 66 5F 33 5F 70 6C 61 79 65 72 73 3F 00 BF]
+		Attribute   1: [        player_has_golf_4_players?  ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 67 6F 6C 66 5F 34 5F 70 6C 61 79 65 72 73 3F 00 BF]
+		Attribute   1: [        player_has_golf_5_players?  ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 67 6F 6C 66 5F 35 5F 70 6C 61 79 65 72 73 3F 00 BF]
+		Attribute   1: [        player_has_golf_6_players?  ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 67 6F 6C 66 5F 36 5F 70 6C 61 79 65 72 73 3F 00 BF]
+		Attribute   1: [        player_has_golf_crazy_ball? ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 67 6F 6C 66 5F 63 72 61 7A 79 5F 62 61 6C 6C 3F 00]
+		Attribute   1: [        player_has_rave_2_players?  ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 72 61 76 65 5F 32 5F 70 6C 61 79 65 72 73 3F 00 BF]
+		Attribute   1: [        player_has_rave_song_1? ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 72 61 76 65 5F 73 6F 6E 67 5F 31 3F 00]
+		Attribute   1: [        player_has_rave_song_2? ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 72 61 76 65 5F 73 6F 6E 67 5F 32 3F 00]
+		Attribute   1: [        player_has_rave_song_3? ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 72 61 76 65 5F 73 6F 6E 67 5F 33 3F 00]
+		Attribute   1: [        player_has_shuffle_wilbur?  ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 73 68 75 66 66 6C 65 5F 77 69 6C 62 75 72 3F 00 BF]
+		Attribute   1: [        player_has_shuffle_crocky?  ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 73 68 75 66 66 6C 65 5F 63 72 6F 63 6B 79 3F 00 BF]
+		Attribute   1: [        player_has_shuffle_foosa?   ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 73 68 75 66 66 6C 65 5F 66 6F 6F 73 61 3F 00 BF BF]
+		Attribute   1: [        player_has_shuffle_big_louie?   ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 73 68 75 66 66 6C 65 5F 62 69 67 5F 6C 6F 75 69 65 3F 00 BF BF]
+		Attribute   1: [        player_has_shuffle_jungle_board?    ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 73 68 75 66 66 6C 65 5F 6A 75 6E 67 6C 65 5F 62 6F 61 72 64 3F 00 BF BF BF]
+		Attribute   1: [        player_has_shuffle_ice_board?   ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 73 68 75 66 66 6C 65 5F 69 63 65 5F 62 6F 61 72 64 3F 00 BF BF]
+		Attribute   1: [        alex_item_1_attach_index    ][00 00 00 00 00 00 00 00 61 6C 65 78 5F 69 74 65 6D 5F 31 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF BF BF]
+		Attribute   1: [        alex_item_2_attach_index    ][00 00 00 00 00 00 00 00 61 6C 65 78 5F 69 74 65 6D 5F 32 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF BF BF]
+		Attribute   1: [        gloria_bikini_attach_index  ][00 00 00 00 00 00 00 00 67 6C 6F 72 69 61 5F 62 69 6B 69 6E 69 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF]
+		Attribute   1: [        gloria_flowers_attach_index ][00 00 00 00 00 00 00 00 67 6C 6F 72 69 61 5F 66 6C 6F 77 65 72 73 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00]
+		Attribute   1: [        marty_hat_attach_index  ][00 00 00 00 00 00 00 00 6D 61 72 74 79 5F 68 61 74 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF]
+		Attribute   1: [        marty_glasses_attach_index  ][00 00 00 00 00 00 00 00 6D 61 72 74 79 5F 67 6C 61 73 73 65 73 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF]
+		Attribute   1: [        melman_clock_attach_index   ][00 00 00 00 00 00 00 00 6D 65 6C 6D 61 6E 5F 63 6C 6F 63 6B 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF BF]
+		Attribute   1: [        melman_shoebox_1_attach_index   ][00 00 00 00 00 00 00 00 6D 65 6C 6D 61 6E 5F 73 68 6F 65 62 6F 78 5F 31 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF BF]
+		Attribute   1: [        melman_shoebox_2_attach_index   ][00 00 00 00 00 00 00 00 6D 65 6C 6D 61 6E 5F 73 68 6F 65 62 6F 78 5F 32 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF BF]
+		Attribute   1: [        melman_shoebox_3_attach_index   ][00 00 00 00 00 00 00 00 6D 65 6C 6D 61 6E 5F 73 68 6F 65 62 6F 78 5F 33 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF BF]
+		Attribute   1: [        melman_shoebox_4_attach_index   ][00 00 00 00 00 00 00 00 6D 65 6C 6D 61 6E 5F 73 68 6F 65 62 6F 78 5F 34 5F 61 74 74 61 63 68 5F 69 6E 64 65 78 00 BF BF]
+		Attribute   1: [        IO_Operation_Type   ][00 00 00 00 00 00 00 00 49 4F 5F 4F 70 65 72 61 74 69 6F 6E 5F 54 79 70 65 00 BF BF]
+		Attribute   1: [        Level_Music ][00 00 00 00 04 00 00 00 4C 65 76 65 6C 5F 4D 75 73 69 63 00]
+		Attribute   1: [        in_title_level? ][00 00 00 00 00 00 00 00 69 6E 5F 74 69 74 6C 65 5F 6C 65 76 65 6C 3F 00]
+		Attribute   1: [        card_changed?   ][00 00 00 00 00 00 00 00 63 61 72 64 5F 63 68 61 6E 67 65 64 3F 00 BF BF]
+		Attribute   1: [        Mem_Card_Swapped?   ][00 00 00 00 00 00 00 00 4D 65 6D 5F 43 61 72 64 5F 53 77 61 70 70 65 64 3F 00 BF BF]
+		Attribute   1: [        player_has_double_life_tikis?   ][00 00 00 00 00 00 00 00 70 6C 61 79 65 72 5F 68 61 73 5F 64 6F 75 62 6C 65 5F 6C 69 66 65 5F 74 69 6B 69 73 3F 00 BF BF]
+		Attribute   1: [        in_minigame_level?  ][01 00 00 00 00 00 00 00 69 6E 5F 6D 69 6E 69 67 61 6D 65 5F 6C 65 76 65 6C 3F 00 BF]
+		Attribute   1: [        Initialized_Zooster_Health? ][00 00 00 00 00 00 00 00 49 6E 69 74 69 61 6C 69 7A 65 64 5F 5A 6F 6F 73 74 65 72 5F 48 65 61 6C 74 68 3F 00]
+		Attribute   1: [        health_alex ][00 00 00 00 00 00 00 00 68 65 61 6C 74 68 5F 61 6C 65 78 00]
+		Attribute   1: [        health_marty    ][00 00 00 00 00 00 00 00 68 65 61 6C 74 68 5F 6D 61 72 74 79 00 BF BF BF]
+		Attribute   1: [        health_gloria   ][00 00 00 00 00 00 00 00 68 65 61 6C 74 68 5F 67 6C 6F 72 69 61 00 BF BF]
+		Attribute   1: [        health_melman   ][00 00 00 00 00 00 00 00 68 65 61 6C 74 68 5F 6D 65 6C 6D 61 6E 00 BF BF]
+		Attribute   1: [        prohibit_entering_levels    ][00 00 00 00 00 00 00 00 70 72 6F 68 69 62 69 74 5F 65 6E 74 65 72 69 6E 67 5F 6C 65 76 65 6C 73 00 BF BF BF]
+		Attribute   2: [    The_Game_Begins ][00 00 00 00 54 68 65 5F 47 61 6D 65 5F 42 65 67 69 6E 73 00]
+		Attribute   2: [    Ball_in_Hole    ][00 00 00 00 42 61 6C 6C 5F 69 6E 5F 48 6F 6C 65 00 BF BF BF]
+		Attribute   2: [    car_gone    ][00 00 00 00 63 61 72 5F 67 6F 6E 65 00 BF BF BF]
+		Attribute   2: [    Time_ran_out    ][00 00 00 00 54 69 6D 65 5F 72 61 6E 5F 6F 75 74 00 BF BF BF]
+		Attribute   2: [    O_button_prompt_display ][00 00 00 00 4F 5F 62 75 74 74 6F 6E 5F 70 72 6F 6D 70 74 5F 64 69 73 70 6C 61 79 00]
+		Attribute   2: [    O_button_prompt_hide    ][00 00 00 00 4F 5F 62 75 74 74 6F 6E 5F 70 72 6F 6D 70 74 5F 68 69 64 65 00 BF BF BF]
+		Attribute   2: [    Restart Minigame    ][00 00 00 00 52 65 73 74 61 72 74 20 4D 69 6E 69 67 61 6D 65 00 BF BF BF]
+		Attribute   3: [D:\Streams\golfAudioStreamXbox  ][44 3A 5C 53 74 72 65 61 6D 73 5C 67 6F 6C 66 41 75 64 69 6F 53 74 72 65 61 6D 58 62 6F 78 00 BF]
+		Attribute   4: [LevelMusicStream    ][4C 65 76 65 6C 4D 75 73 69 63 53 74 72 65 61 6D 00 BF BF BF]
+	Class:	CAttributeHandler
+		Attribute   0: [    ][00 00 00 00]
+	isGlobal:	False
+
+════════════════════ Sector 8 ════════════════════
+Length: 759376 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 204
+	- Data Size: 759163
+	  Asset Name: golf_21_Opaque
+	- Asset GUID: abe7cdc8-98a6-411d-8a68-e6e2d7412127
+	  Asset Type: rwID_WORLD
+	  Asset File: C:\Madagascar\Content\Data\XML\golf\Build Output\xbox\Target Resources\{ABE7CDC8-98A6-411D-8A68-E6E2D7412127}.bsp
+	  Asset Dependecies: Levels\Golf\Textures\
+
+════════════════════ Sector 9 ════════════════════
+Length: 319100 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 204
+	- Data Size: 318885
+	  Asset Name: golf_21_Trans
+	- Asset GUID: d9f3dbb5-aee3-47be-9953-a6c83e041f45
+	  Asset Type: rwID_WORLD
+	  Asset File: C:\Madagascar\Content\Data\XML\golf\Build Output\xbox\Target Resources\{D9F3DBB5-AEE3-47BE-9953-A6C83E041F45}.bsp
+	  Asset Dependecies: Levels\Golf\Textures\
+
+════════════════════ Sector 10 ════════════════════
+Length: 692872 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 204
+	- Data Size: 692660
+	  Asset Name: golf_21_Inst
+	- Asset GUID: 3282f79c-6909-4df5-ab93-cd26a4b05f19
+	  Asset Type: rwID_CLUMP
+	  Asset File: C:\Madagascar\Content\Data\XML\golf\Build Output\xbox\Target Resources\{3282F79C-6909-4DF5-AB93-CD26A4B05F19}.dff
+	  Asset Dependecies: Levels\Golf\Textures\
+
+════════════════════ Sector 11 ════════════════════
+Length: 4368668 Type: 1814 (sf_LoadEmbeddedAsset)
+Asset Header:
+	- Header Size: 208
+	- Data Size: 4368451
+	  Asset Name: golf_21_NoShadow
+	- Asset GUID: 6f025658-1821-4533-8776-a5fdbdbe740d
+	  Asset Type: rwID_WORLD
+	  Asset File: C:\Madagascar\Content\Data\XML\golf\Build Output\xbox\Target Resources\{6F025658-1821-4533-8776-A5FDBDBE740D}.bsp
+	  Asset Dependecies: Levels\Golf\Textures\
+
+════════════════════ Sector 12 ════════════════════
+Length: 1140 Type: 1796 (sf_CreateEntity)
+Create Entity Call:
+	Behaviour:	CTFBWorld
+	Entity ID:	{6b597e24-14e8-434f-9be1-8f1661512909}
+	Class:	CSystemCommands
+		CMD 0: Attach Asset {abe7cdc8-98a6-411d-8a68-e6e2d7412127} ( rwID_WORLD - golf_21_Opaque ) 
+		CMD 0: Attach Asset {d9f3dbb5-aee3-47be-9953-a6c83e041f45} ( rwID_WORLD - golf_21_Trans ) 
+		CMD 0: Attach Asset {3282f79c-6909-4df5-ab93-cd26a4b05f19} ( rwID_CLUMP - golf_21_Inst ) 
+		CMD 0: Attach Asset {6f025658-1821-4533-8776-a5fdbdbe740d} ( rwID_WORLD - golf_21_NoShadow ) 
+	Class:	CTFBCommand
+		Attribute   0: [World   ][57 6F 72 6C 64 00 BF BF]
+	Class:	CTFBWorld
+		Attribute   0: [    {ABE7CDC8-98A6-411D-8A68-E6E2D7412127}  World_Opaque_Map    ][00 00 00 00 7B 41 42 45 37 43 44 43 38 2D 39 38 41 36 2D 34 31 31 44 2D 38 41 36 38 2D 45 36 45 32 44 37 34 31 32 31 32 37 7D 20 20 57 6F 72 6C 64 5F 4F 70 61 71 75 65 5F 4D 61 70 00 BF BF BF]
+		Attribute   0: [    {8D63F0D1-A200-427A-8010-BAC03A6A1BE8}  World_Collision_Map ][03 00 00 00 7B 38 44 36 33 46 30 44 31 2D 41 32 30 30 2D 34 32 37 41 2D 38 30 31 30 2D 42 41 43 30 33 41 36 41 31 42 45 38 7D 20 20 57 6F 72 6C 64 5F 43 6F 6C 6C 69 73 69 6F 6E 5F 4D 61 70 00]
+		Attribute   0: [    {D9F3DBB5-AEE3-47BE-9953-A6C83E041F45}  World_Translucent_Map   ][01 00 00 00 7B 44 39 46 33 44 42 42 35 2D 41 45 45 33 2D 34 37 42 45 2D 39 39 35 33 2D 41 36 43 38 33 45 30 34 31 46 34 35 7D 20 20 57 6F 72 6C 64 5F 54 72 61 6E 73 6C 75 63 65 6E 74 5F 4D 61 70 00 BF BF]
+		Attribute   0: [    {037F38E5-CB7D-4FE5-9236-99877C3AF692}  World_Sky_Map   ][02 00 00 00 7B 30 33 37 46 33 38 45 35 2D 43 42 37 44 2D 34 46 45 35 2D 39 32 33 36 2D 39 39 38 37 37 43 33 41 46 36 39 32 7D 20 20 57 6F 72 6C 64 5F 53 6B 79 5F 4D 61 70 00 BF BF]
+		Attribute   0: [    {3282F79C-6909-4DF5-AB93-CD26A4B05F19}  World_Instance_Map  ][04 00 00 00 7B 33 32 38 32 46 37 39 43 2D 36 39 30 39 2D 34 44 46 35 2D 41 42 39 33 2D 43 44 32 36 41 34 42 30 35 46 31 39 7D 20 20 57 6F 72 6C 64 5F 49 6E 73 74 61 6E 63 65 5F 4D 61 70 00 BF]
+		Attribute   0: [    {6F025658-1821-4533-8776-A5FDBDBE740D}  World_NoShadow_Map  ][06 00 00 00 7B 36 46 30 32 35 36 35 38 2D 31 38 32 31 2D 34 35 33 33 2D 38 37 37 36 2D 41 35 46 44 42 44 42 45 37 34 30 44 7D 20 20 57 6F 72 6C 64 5F 4E 6F 53 68 61 64 6F 77 5F 4D 61 70 00 BF]
+		Attribute   1: [ Unknown    ][3C 55 6E 6B 6E 6F 77 6E 3E 00 BF BF]
+		Attribute   2: [   A][00 00 A0 41]
+		Attribute   3: [   E][00 40 9C 45]
+		Attribute   4: [3rd_person_cam  ][33 72 64 5F 70 65 72 73 6F 6E 5F 63 61 6D 00 BF]
+		Attribute   5: [    ][00 BF BF BF]
+		Attribute   6: [apply_shadows_render    ][61 70 70 6C 79 5F 73 68 61 64 6F 77 73 5F 72 65 6E 64 65 72 00 BF BF BF]
+		Attribute   7: [    ][FF FF 00 00]
+		Attribute   8: [    ][00 00 00 00]
+		Attribute   9: [    ][A9 B6 00 00]
+		Attribute  10: [    ][00 00 00 00]
+		Attribute  11: [    ][00 00 A0 40]
+		Attribute  12: [    ][FF FF FF FF]
+		Attribute  13: [   G][00 60 EA 47]
+		Attribute  14: [    ][00 00 80 BF]
+		Attribute  15: [    ][00 00 00 00]
+		Attribute  16: [    ][00 00 00 00]
+		Attribute  17: [  KB][E1 FA 4B 42]
+		Attribute  18: [    ][00 00 00 00]
+		Attribute  19: [    ][E7 1C 00 60]
+		Attribute  20: [    ][00 00 00 00]
+		Attribute  21: [   ?][00 00 00 3F]
+		Attribute  22: [   ?][00 00 00 3F]
+	Class:	CAttributeHandler
+		Attribute   0: [    ][00 00 00 00]
+	Class:	CSystemCommands

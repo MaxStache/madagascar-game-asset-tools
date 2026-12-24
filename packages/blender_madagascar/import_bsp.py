@@ -9,7 +9,7 @@ import numpy as np
 from bpy.props import BoolProperty, CollectionProperty, FloatProperty, StringProperty
 from bpy_extras.io_utils import ImportHelper
 
-from . import bpy_convert, materials, textures
+from . import bpy_convert, islands, materials, textures
 
 
 def _prefs(context):
@@ -217,7 +217,7 @@ class IMPORT_SCENE_OT_madagascar_bsp(bpy.types.Operator, ImportHelper):
     )
     setup_viewport: BoolProperty(
         name="Set Up Viewport",
-        description="Textured solid shading, longer clip distance, hide Col/Sky "
+        description="Textured solid shading, longer clip distance, frame the largest island, hide Col/Sky "
         "collections when render geometry is imported too",
         default=True,
     )
@@ -276,6 +276,10 @@ class IMPORT_SCENE_OT_madagascar_bsp(bpy.types.Operator, ImportHelper):
         if self.setup_viewport:
             context.view_layer.update()
             setup_view(context, imported)
+        if context.mode == "OBJECT":
+            islands.scan(context)
+            if self.setup_viewport:
+                islands.frame_largest(context)
         self.report(
             {"INFO"},
             f"Imported {len(imported)} BSP(s) in {time.perf_counter() - t0:.1f}s",

@@ -12,6 +12,7 @@ from . import (
     compat,  # noqa: F401  (typing.override on Python 3.11)
     export_bsp,
     import_bsp,
+    islands,
     props,
     ui,
 )
@@ -55,6 +56,7 @@ def register():
     for c in classes:
         bpy.utils.register_class(c)
     ui.register()
+    islands.register()
     bpy.types.TOPBAR_MT_file_import.append(menu_import)
     bpy.types.TOPBAR_MT_file_export.append(menu_export)
 
@@ -62,6 +64,7 @@ def register():
 def unregister():
     bpy.types.TOPBAR_MT_file_export.remove(menu_export)
     bpy.types.TOPBAR_MT_file_import.remove(menu_import)
+    islands.unregister()
     ui.unregister()
     for c in reversed(classes):
         bpy.utils.unregister_class(c)

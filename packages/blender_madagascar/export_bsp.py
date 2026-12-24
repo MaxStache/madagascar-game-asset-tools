@@ -14,7 +14,7 @@ from bpy.props import (
 )
 from bpy_extras.io_utils import ExportHelper
 
-from . import bpy_convert, materials
+from . import bpy_convert, islands, materials
 from .props import material_fields_from_props
 
 
@@ -139,7 +139,11 @@ def export_object(context, obj, out_path: Path, *, options) -> tuple[list[str], 
     transform = None if np.array_equal(mw, expected) else np.diag([1 / s, 1 / s, 1 / s, 1.0]) @ mw
 
     eval_obj = obj
+    island_view = obj.modifiers.get(islands.MODIFIER)  # display only: export the whole world
+    island_shown = island_view is not None and island_view.show_viewport
     if options["apply_modifiers"]:
+        if island_shown:
+            island_view.show_viewport = False
         eval_obj = obj.evaluated_get(context.evaluated_depsgraph_get())
     me = eval_obj.to_mesh() if options["apply_modifiers"] else obj.data
     try:
@@ -155,6 +159,8 @@ def export_object(context, obj, out_path: Path, *, options) -> tuple[list[str], 
     finally:
         if options["apply_modifiers"]:
             eval_obj.to_mesh_clear()
+        if island_shown:
+            island_view.show_viewport = True
 
     params = BuildParams.defaults_for(p.variant)
     if options["max_polygons"] > 0:

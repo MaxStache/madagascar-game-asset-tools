@@ -58,6 +58,45 @@ Previews* (Object > Madagascar BSP) rebuilds the materials of an existing .blend
 | extra TFB sector flags | integer face attribute `rw_sector_flags` |
 | everything else: world flags, stamp, material list, world plugins incl. TFB 0x800000B0, sector plugin settings | stored on the object as bytes and shown in *Object > Madagascar BSP* |
 
+## Level islands
+
+The game keeps the areas of a level far apart in one world. The *Madagascar* tab
+in the 3D viewport sidebar (N) lists these islands, largest first, with their
+face counts. The list is filled on import.
+
+- Click an island to frame it and see only that one, in all BSPs (render and
+  collision) at once. In Edit Mode the rest is hidden, so *Select All* only
+  affects the island. *Show All* brings everything back.
+- This is display only: nothing moves, and export always writes the whole level.
+- *Find Islands* searches again after larger edits. *Min Gap* sets how far apart
+  geometry must be to count as separate.
+- Isolating and *Show All* replace what you hid yourself with H. Alt+H while
+  isolated reveals the other islands in Edit Mode; click the island again to
+  hide them.
+- Do not apply the *Island View* modifier. It is what cuts the other islands
+  away in Object Mode, and applying it deletes them.
+
+If one zoom step jumps many metres, turn on *Precise Zoom (Auto Depth)* at the
+top of the tab. Blender zooms relative to the view's pivot, which can be far from
+the island you look at; with this on it uses the surface under the mouse. It is
+Blender's own preference (*Preferences > Navigation > Auto Depth*), so it applies
+to all files.
+
+## Texture layers
+
+The game blends terrain textures by stacking exact copies of the same faces: an
+opaque base, then one or two copies with another texture, faded by vertex alpha.
+*Texture Layers* in the *Madagascar* sidebar tab deals with them in Edit Mode:
+
+- **To change a texture, UVs or opacity**, pick *Base*, *2nd* or *3rd+*. The
+  other layers are hidden and cannot be selected by accident. This combines with
+  an isolated island. Faces that are not stacked count as *Base*.
+- **To change the shape**, pick *All*, select, click *Select Stacked Copies* and
+  then move: every layer moves along. It works on vertices, edges or faces, over
+  all objects in Edit Mode.
+- Layers are found by position. If you move one copy alone, the stack is broken:
+  the game shows a gap or flicker there, and the moved copy counts as *Base*.
+
 ## Editing
 
 - Edit geometry freely. Moving or rotating the object is applied on export.
@@ -100,4 +139,6 @@ BLENDER_USER_RESOURCES=/tmp/bl blender -b --factory-startup --python tests/blend
     --zip dist/madagascar_bsp-0.1.0.zip --level Levels/golf --out /tmp/bl/out
 BLENDER_USER_RESOURCES=/tmp/bl blender -b --factory-startup --python tests/blender/run_edit.py -- \
     --zip dist/madagascar_bsp-0.1.0.zip --level Levels/golf --out /tmp/bl/out
+BLENDER_USER_RESOURCES=/tmp/bl blender -b --factory-startup --python tests/blender/run_islands.py -- \
+    --zip dist/madagascar_bsp-0.1.0.zip --level Levels/golf --islands 11 --out /tmp/bl/out
 ```

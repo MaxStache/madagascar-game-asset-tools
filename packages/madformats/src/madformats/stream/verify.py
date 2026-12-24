@@ -153,7 +153,7 @@ def _stream_verify_tfb_model_refs(
                     atr.command,
                 )
 
-    print(atrr_ids)
+    #print(atrr_ids)
 
     for model in stream.entitiesByBehavior(behavior="CTFBModel"):
         # == ANIMATION SLOTS ==

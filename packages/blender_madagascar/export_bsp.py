@@ -256,8 +256,20 @@ class EXPORT_SCENE_OT_madagascar_bsp(bpy.types.Operator, ExportHelper):
         return super().invoke(context, event)
 
     def execute(self, context):
-        context.view_layer.update()  # current matrix_world for every object
         objs = bsp_objects(context, self.use_selection)
+        # Edit Mode keeps changes (and attribute data) in its own mesh until it
+        # is left: export from Object Mode, or the old geometry would be written.
+        was_edit = context.mode == "EDIT_MESH"
+        if was_edit:
+            bpy.ops.object.mode_set(mode="OBJECT")
+        try:
+            return self._export(context, objs)
+        finally:
+            if was_edit and context.view_layer.objects.active is not None:
+                bpy.ops.object.mode_set(mode="EDIT")
+
+    def _export(self, context, objs):
+        context.view_layer.update()  # current matrix_world for every object
         if not objs:
             self.report({"ERROR"}, "No BSP objects to export (import one or mark a mesh as BSP)")
             return {"CANCELLED"}

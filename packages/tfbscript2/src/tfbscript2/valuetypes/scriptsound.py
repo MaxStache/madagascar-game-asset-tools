@@ -1,12 +1,11 @@
 from typing import TYPE_CHECKING, cast, override
 
-from ..scriptreference import ScriptReference
-from .scriptmedia import ScriptMedia, TFBType_Media
-from ..engine.executebuddy import ExecuteBuddy
-from .intmeasurement import IntMeasurement
-from .floatmeasurement import FloatMeasurement
-
 from .. import globals as gs
+from ..engine.executebuddy import ExecuteBuddy
+from ..scriptreference import ScriptReference
+from .floatmeasurement import FloatMeasurement
+from .intmeasurement import IntMeasurement
+from .scriptmedia import ScriptMedia, TFBType_Media
 
 if TYPE_CHECKING:
     from ..engine.ctfbsound import CTFBSound

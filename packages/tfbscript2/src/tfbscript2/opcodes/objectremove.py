@@ -1,12 +1,11 @@
 from typing import override
 
-from ..valuetypes.placement import TFBType_Placement
+from .. import globals as gs
 from ..constants import COL_KEYWORD
-from ..util import Ref, require
 from ..file_structs import FileScriptRef
 from ..referencereader import ParamDesc
-
-from .. import globals as gs
+from ..util import Ref, require
+from ..valuetypes.placement import TFBType_Placement
 from .opcode import OpCode
 
 

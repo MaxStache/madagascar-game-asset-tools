@@ -52,3 +52,12 @@ class Ref[T]:
             self.obj[self.key] = value  # type: ignore
         else:
             setattr(self.obj, self.key, value)
+
+def to_s16(v: int) -> int:
+    v &= 0xFFFF
+    return v - 0x10000 if v & 0x8000 else v
+
+
+def to_s32(v: int) -> int:
+    v &= 0xFFFFFFFF
+    return v - 0x100000000 if v & 0x80000000 else v

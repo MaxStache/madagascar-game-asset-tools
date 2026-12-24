@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import NamedTuple
 
+
 @dataclass
 class FileScriptRef:
     sub: int = 0  # bits 5-0

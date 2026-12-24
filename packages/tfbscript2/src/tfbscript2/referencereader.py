@@ -1,33 +1,29 @@
-from typing import cast, TYPE_CHECKING
-
-from .typecheck import TFBIsTypeOf
+from typing import TYPE_CHECKING, cast
 
 from .scriptreference import ScriptReference
+from .typecheck import TFBIsTypeOf
 
 if TYPE_CHECKING:
     from .opcodes.variablefind import VariableFind
 
-from .valuetypes.intmeasurement import TFBType_IntMeasurement
-from .valuetypes.valueinterface import TFBType_ValueInterface
+from enum import Enum
 
-from .valuetypes.referenceset import TFBType_ReferenceSet
-from .valuetypes.userreference import TFBType_UserReference
-
+from . import globals as gs
 from . import (
     typeregistry as _tr,
 )  # module import: typeregistry -> opbehavior -> here is circular
-
+from .constants import LOCAL_BASE, FLG_IsEditor, RefContstants
 from .file_structs import (
     FileScriptRef,
     FileScriptValue,
     FileScriptValueTag,
 )
-
-from .util import Ref, require, stricmp
 from .nametable import NameEntry, SplitTypedName, TFBFindGlobalSymbol, TFBGetSymbol
-from .constants import FLG_IsEditor, LOCAL_BASE, RefContstants
-from . import globals as gs
-from enum import Enum
+from .util import Ref, require, stricmp
+from .valuetypes.intmeasurement import TFBType_IntMeasurement
+from .valuetypes.referenceset import TFBType_ReferenceSet
+from .valuetypes.userreference import TFBType_UserReference
+from .valuetypes.valueinterface import TFBType_ValueInterface
 
 
 class ParamKind(Enum):
@@ -344,6 +340,12 @@ class ArithOpParam:
         else:
             return ParamDesc.Dropdown(op, s_angleArithNames, 0)  # + -
 
+s_scriptMode: list[str] = ["suspend script", "allow script"]
+class ScriptModeParam:
+    @staticmethod
+    def ScriptModeParam(mode: Ref[int]) -> ParamDesc:
+        return ParamDesc.Dropdown(mode, s_scriptMode, 0)
+
 
 s_animChoices: list[str] = [
     "complex",
@@ -428,8 +430,6 @@ s_animChoices: list[str] = [
     "idle trans 3 -> 2",
     "<<",
 ]
-
-
 class AnimationParam:
     @staticmethod
     def AnimationParam(anim: Ref[int], complex: bool) -> ParamDesc:
@@ -437,8 +437,14 @@ class AnimationParam:
             choices = s_animChoices
         else:
             choices = s_animChoices[1:]
-            
-        return ParamDesc.Dropdown(anim, choices, 0x616161)
+
+        return ParamDesc.Dropdown(anim, choices, 0)
+
+s_orderChoices: list[str] = ["forward", "backward", "randomly"]
+class SetDirectionParam:
+    @staticmethod
+    def SetDirectionParam(order: Ref[int]) -> ParamDesc:
+        return ParamDesc.Dropdown(order, s_orderChoices, 0)
 
 
 s_termKinds: list[str] = ["constant", "random"]

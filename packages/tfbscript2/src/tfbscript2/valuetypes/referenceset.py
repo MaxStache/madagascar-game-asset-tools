@@ -1,9 +1,8 @@
 from typing import override
 
 from ..c_stdlib import FLT_MAX, rand
-
-from .intmeasurement import IntMeasurement
 from ..scriptreference import ScriptReference
+from .intmeasurement import IntMeasurement
 
 
 class ReferenceSet(IntMeasurement):
@@ -105,6 +104,32 @@ class ReferenceSet(IntMeasurement):
     def GetCount(self):
         return self.count
 
+    def Find(self, member: ScriptReference) -> tuple[float, ScriptReference] | None:
+        for e in self.data:
+            if e[1] is member:
+                return e
+        return None
+
+    def RemoveNode(self, node: tuple[float, ScriptReference] | None) -> bool:
+        if node is None:
+            return False
+
+        self.Sort()
+
+        for i, e in enumerate(self.data):
+            if e is node:
+                del self.data[i]
+                break
+
+        self.count -= 1
+        self.version += 1
+
+        node[1].ChangeRefCount(-1)
+        return True
+
+    def Remove(self, member: ScriptReference) -> bool:
+        return self.RemoveNode(self.Find(member))
+
 
 _refSetType: ReferenceSet | None = None
 _refSetTypeRegistered: bool = False
@@ -122,8 +147,10 @@ def TFBType_ReferenceSet() -> ReferenceSet:
 
 class ReferenceSetRegHelper:
     def Run(self):
+        from ..opcodes.setforeach import TFBType_SetForEach
+
         # SetFindSub
+        TFBType_SetForEach.ResolveOrDeclareSymbol(TFBType_ReferenceSet(), None, None)
         # SetForEach
         # SetMembershipChange
         # SetMembershipCheck
-        pass

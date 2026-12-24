@@ -1,8 +1,9 @@
 from typing import override
 
 from .. import globals as gs
-from .opcode import OpCode, OpBlock
 from ..constants import BlockKind
+from .opcode import OpBlock, OpCode
+
 
 class OpIfElse(OpBlock):
     # --- end values

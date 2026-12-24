@@ -11,41 +11,41 @@ from .referenceset import ReferenceSet, TFBType_ReferenceSet
 from .scriptactor import ScriptActor, TFBType_ScriptActor
 from .scriptmedia import ScriptMedia, TFBType_Media
 from .scriptsound import ScriptSound, TFBType_Sound
-from .userreference import UserReference, TFBType_UserReference
-from .valueinterface import ValueInterface, TFBType_ValueInterface
-from .vectormeasurement import VectorMeasurement, TFBType_VectorMeasurement
+from .userreference import TFBType_UserReference, UserReference
+from .valueinterface import TFBType_ValueInterface, ValueInterface
+from .vectormeasurement import TFBType_VectorMeasurement, VectorMeasurement
 
 __all__ = [
     "AngleMeasurement",
-    "TFBType_AngleMeasurement",
     "BoolMeasurement",
-    "TFBType_BoolMeasurement",
     "ColorMeasurement",
-    "TFBType_ColorMeasurement",
     "FloatMeasurement",
-    "TFBType_FloatMeasurement",
     "IntMeasurement",
-    "TFBType_IntMeasurement",
     "IntPercentage",
-    "TFBType_IntPercentage",
     "Measurement",
-    "TFBType_Measurement",
     "Placement",
-    "TFBType_Placement",
     "PositionMeasurement",
-    "TFBType_PositionMeasurement",
     "ReferenceSet",
-    "TFBType_ReferenceSet",
     "ScriptActor",
-    "TFBType_ScriptActor",
     "ScriptMedia",
-    "TFBType_Media",
     "ScriptSound",
+    "TFBType_AngleMeasurement",
+    "TFBType_BoolMeasurement",
+    "TFBType_ColorMeasurement",
+    "TFBType_FloatMeasurement",
+    "TFBType_IntMeasurement",
+    "TFBType_IntPercentage",
+    "TFBType_Measurement",
+    "TFBType_Media",
+    "TFBType_Placement",
+    "TFBType_PositionMeasurement",
+    "TFBType_ReferenceSet",
+    "TFBType_ScriptActor",
     "TFBType_Sound",
-    "UserReference",
     "TFBType_UserReference",
-    "ValueInterface",
     "TFBType_ValueInterface",
-    "VectorMeasurement",
     "TFBType_VectorMeasurement",
+    "UserReference",
+    "ValueInterface",
+    "VectorMeasurement",
 ]

@@ -1,11 +1,11 @@
 from typing import override
 
+from madformats.lib.rw_basics import RW_ZERO_3D_VECTOR, RwV3d
+
 from ..scriptreference import ScriptReference
+from .anglemeasurement import AngleMeasurement
 from .floatmeasurement import FloatMeasurement
 from .intmeasurement import TFBType_IntMeasurement
-from .anglemeasurement import AngleMeasurement
-
-from madformats.lib.rw_basics import RwV3d, RW_ZERO_3D_VECTOR
 
 
 class VectorMeasurement(FloatMeasurement):

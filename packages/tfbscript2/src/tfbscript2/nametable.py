@@ -4,11 +4,9 @@ import zlib
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from .constants import LOCAL_BASE
-
-from .util import require
-
 from . import globals as gs
+from .constants import LOCAL_BASE
+from .util import require
 
 if TYPE_CHECKING:
     from .scriptreference import ScriptReference
@@ -33,8 +31,8 @@ def NameHashNoCase(name: str | None) -> int:
 def BuildTypedName(
     _type: ScriptReference, name: str | None, valueType: ScriptReference | None
 ) -> str:
-    from .opcodes.opcode import TFBType_OpCode
     from .opcodes.opbehavior import TFBType_Behavior
+    from .opcodes.opcode import TFBType_OpCode
     from .typecheck import TFBIsTypeOf
 
     suffix = ""

@@ -1,14 +1,10 @@
 from typing import override
 
-from ..constants import COL_KEYWORD
-
-from ..util import Ref, require
-
-
-from ..referencereader import ParamDesc, AnimationParam
-
 from .. import globals as gs
-from .opcode import OpCode, OpBlock
+from ..constants import COL_KEYWORD
+from ..referencereader import AnimationParam, ParamDesc
+from ..util import Ref, require
+from .opcode import OpBlock, OpCode
 
 
 class ActorPlayAnim(OpBlock):

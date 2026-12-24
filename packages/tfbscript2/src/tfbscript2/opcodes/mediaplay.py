@@ -1,16 +1,11 @@
 from typing import override
 
-from ..constants import COL_KEYWORD
-
-from ..util import Ref, require
-
-from ..valuetypes.scriptmedia import TFBType_Media
-
-from ..file_structs import FileScriptRef
-
-from ..referencereader import ParamDesc
-
 from .. import globals as gs
+from ..constants import COL_KEYWORD
+from ..file_structs import FileScriptRef
+from ..referencereader import ParamDesc
+from ..util import Ref, require
+from ..valuetypes.scriptmedia import TFBType_Media
 from .opcode import OpCode
 
 

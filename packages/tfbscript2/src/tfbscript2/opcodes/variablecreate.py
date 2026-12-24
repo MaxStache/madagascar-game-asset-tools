@@ -1,14 +1,10 @@
 from typing import override
 
-from ..file_structs import FileScriptRef
-
-from ..util import Ref, require
-
-from ..constants import COL_KEYWORD
-
-from ..referencereader import ParamDesc
-
 from .. import globals as gs
+from ..constants import COL_KEYWORD
+from ..file_structs import FileScriptRef
+from ..referencereader import ParamDesc
+from ..util import Ref, require
 from .opcode import OpCode
 
 

@@ -2,7 +2,6 @@ from madformats.lib.rw_basics import RWColor32, RwMatrix, RwV3d
 from tfbscript2.util import Ref
 
 from ..opcontext import OpContext
-
 from ..valuetypes.scriptactor import ScriptActor
 from .collider import Collider
 

@@ -1,4 +1,4 @@
-from typing import cast, override, TYPE_CHECKING
+from typing import TYPE_CHECKING, cast, override
 
 from ..scriptreference import ScriptReference
 

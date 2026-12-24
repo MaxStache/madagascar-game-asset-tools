@@ -1,31 +1,39 @@
 from typing import cast, override
+
 from madformats.lib.parser import Parser
-
-from .valuetypes.scriptactor import TFBType_ScriptActor
-
-from .opcodes.variablefind import VariableFind
-
-from .file_structs import FileScriptRef, FileScriptValueTag
-
-from .util import bgr_to_rgb, require
-from .constants import LOCAL_BASE, BlockKind, RefContstants
-
-from .nametable import NameTable, SplitTypedName, TFBFindGlobalSymbol, TFBGetSymbol, DbgSymbolName
-from .opcodes.opbehavior import OpBehavior, OpShutDown, OpStartup, TFBType_Behavior, OpPreScript
-from .valuetypes.referenceset import TFBType_ReferenceSet
-from .valuetypes.userreference import TFBType_UserReference
-from .opcodes.opcode import OpCode
-
-from .scriptreference import ScriptReference
-from .namedobject import NamedObject
-from .typeregistry import TFBTypeRegistry
-from .valuetypes.valueinterface import TFBType_ValueInterface
-from .valuetypes.intmeasurement import TFBType_IntMeasurement
+from .opcodes.objectcontrol import ObjectControl
 
 from . import globals as gs
+from .constants import LOCAL_BASE, BlockKind, RefContstants
+from .file_structs import FileScriptRef, FileScriptValueTag
+from .namedobject import NamedObject
+from .nametable import (
+    DbgSymbolName,
+    NameTable,
+    SplitTypedName,
+    TFBFindGlobalSymbol,
+    TFBGetSymbol,
+)
+from .opcodes.opbehavior import (
+    OpBehavior,
+    OpPreScript,
+    OpShutDown,
+    OpStartup,
+    TFBType_Behavior,
+)
+from .opcodes.opcode import OpCode
+from .opcodes.setforeach import SetForEach
+from .opcodes.variablefind import VariableFind
+from .scriptreference import ScriptReference
+from .typeregistry import TFBTypeRegistry
+from .util import bgr_to_rgb, require
+from .valuetypes.intmeasurement import TFBType_IntMeasurement
+from .valuetypes.referenceset import TFBType_ReferenceSet
+from .valuetypes.scriptactor import TFBType_ScriptActor
+from .valuetypes.userreference import TFBType_UserReference
+from .valuetypes.valueinterface import TFBType_ValueInterface
 
 _DBG_UNREGISTERED_OPS: dict[str, int] = {}
-# instruction idx -> opcode name, for ops that were cloned as OpComment (reset per Load)
 _DBG_UNREGISTERED_AT: dict[int, str] = {}
 
 _DBG_PRONOUN_NAMES: dict[int, str] = {
@@ -34,6 +42,11 @@ _DBG_PRONOUN_NAMES: dict[int, str] = {
     BlockKind.BLOCK_FIND: "found",
     BlockKind.BLOCK_EACH: "each",
 }
+
+
+_DBG_DESCENDAND_SPAN_STACK: list[int] = []
+
+_DBG_REPLACED_CURRENT_OP_WITH_OPCOMMENT: bool = False
 
 
 class OpContext(NamedObject):
@@ -52,7 +65,19 @@ class OpContext(NamedObject):
     def GetTypeName(self) -> str | None:
         return "TFB Script"
 
+    def DBG_LoadSafely(self, typeName: str, data: bytes) -> bool:
+        try:
+            return self.Load(typeName, data)
+        finally:
+            gs.TFB_CURRENT_INSTRUCTION_IDX = 0
+            gs.TFB_CURRENT_SCRIPT = None
+
+            gs.TFB_SCOPES[0].table.clear()
+            gs.TFB_SCOPES[1].table.clear()
+
     def Load(self, typeName: str, data: bytes) -> bool:
+        global _DBG_REPLACED_CURRENT_OP_WITH_OPCOMMENT
+
         gs.gTfbParser = Parser(data)
 
         gs.TFB_LOAD_TYPE_NAME = typeName
@@ -66,7 +91,12 @@ class OpContext(NamedObject):
             return False
 
         gs.TFB_SCRIPT_ARENA = []
-        _DBG_UNREGISTERED_AT.clear()
+
+        if gs.EXTENDED_DEBUG_MODE:
+            _DBG_UNREGISTERED_AT.clear()
+
+        if gs.PRINT_PARAM_DESCS:
+            _DBG_DESCENDAND_SPAN_STACK.clear()
 
         savedCurrentScript = gs.TFB_CURRENT_SCRIPT
         savedInstrIdx = gs.TFB_CURRENT_INSTRUCTION_IDX
@@ -119,9 +149,7 @@ class OpContext(NamedObject):
 
             if _noTypeEntryFound:
                 if gs.WRITE_VERBOSE_LOG:
-                    print(
-                        f"\t\t-> TYPE NOT IN REGISTRY: {declType}, using default (ValueInterface)"
-                    )
+                    raise TypeError(f"\t-> TYPE NOT IN REGISTRY: {declType}")
                 _typeToUse = TFBType_ValueInterface()
             else:
                 _typeToUse = typeRegistry[typeIdx]
@@ -152,6 +180,8 @@ class OpContext(NamedObject):
         if gs.WRITE_VERBOSE_LOG:
             print()
             print("================ Scopes ================")
+            print("\t-> OPCODE - TABLE")
+            print("\t", opcodeNames)
             print("\t-> 01 - GLOBALS")
             print("\t", gs.TFB_SCOPES[0])
             print("\t-> 02 - LOCALS")
@@ -172,6 +202,20 @@ class OpContext(NamedObject):
                 size = gs.gTfbParser.readUint8()
 
                 gs.TFB_CURRENT_NEXT_INSTRUCTION_POS = gs.gTfbParser.offset + size
+
+                current_deepness = 0
+                if gs.PRINT_PARAM_DESCS:
+                    while (
+                        _DBG_DESCENDAND_SPAN_STACK
+                        and gs.TFB_CURRENT_INSTRUCTION_IDX
+                        >= _DBG_DESCENDAND_SPAN_STACK[-1]
+                    ):
+                        _DBG_DESCENDAND_SPAN_STACK.pop()
+                    current_deepness = len(_DBG_DESCENDAND_SPAN_STACK)
+                    if flags >> 11 > 0:
+                        _DBG_DESCENDAND_SPAN_STACK.append(
+                            gs.TFB_CURRENT_INSTRUCTION_IDX + (flags >> 11) + 1
+                        )
 
                 if gs.WRITE_VERBOSE_LOG:
                     print()
@@ -211,7 +255,10 @@ class OpContext(NamedObject):
                     symIdx = TFBFindGlobalSymbol(opcodeNames[opcode].nameHash)
 
                     if symIdx == -1:
-                        _DBG_UNREGISTERED_AT[gs.TFB_CURRENT_INSTRUCTION_IDX] = opcodeNames[opcode].name
+                        if gs.EXTENDED_DEBUG_MODE:
+                            _DBG_UNREGISTERED_AT[gs.TFB_CURRENT_INSTRUCTION_IDX] = (
+                                opcodeNames[opcode].name
+                            )
                         if gs.WRITE_VERBOSE_LOG:
                             print(
                                 f"\t\t-> ⚠️⚠️⚠️ UNREGISTERED OPCODE TYPE {opcodeNames[opcode].name}, treating as OpComment ⚠️⚠️⚠️"
@@ -220,7 +267,10 @@ class OpContext(NamedObject):
                                 _DBG_UNREGISTERED_OPS[opcodeNames[opcode].name] += 1
                             else:
                                 _DBG_UNREGISTERED_OPS[opcodeNames[opcode].name] = 1
-                        symIdx = TFBFindGlobalSymbol(0x7188F536)  # "comment:::op-code" 
+                        _DBG_REPLACED_CURRENT_OP_WITH_OPCOMMENT = True
+                        symIdx = TFBFindGlobalSymbol(0x7188F536)  # "comment:::op-code"
+                    else:
+                        _DBG_REPLACED_CURRENT_OP_WITH_OPCOMMENT = False
 
                     opProto: OpCode
                     if symIdx < LOCAL_BASE:
@@ -231,7 +281,6 @@ class OpContext(NamedObject):
                     op = opProto.Clone()
                 else:
                     op = None
-
 
                 if op is not None:
                     op.flags = flags
@@ -244,28 +293,50 @@ class OpContext(NamedObject):
                         print(f"\t\t-> Op was cloned as {op.__class__.__name__}")
 
                     if gs.PRINT_PARAM_DESCS:
-                        _row_output = ""
-                        for d in gs.TFB_PARAM_DESCS:
+                        _row_output = current_deepness * "\t"
+
+                        if opcode != 0xFF and _DBG_REPLACED_CURRENT_OP_WITH_OPCOMMENT: # type: ignore
+                            _row_output += "UNREGISTERED OP: " + opcodeNames[opcode].name
+
+                        if not gs.TFB_PARAM_DESCS and opcode != 0xFF:
+                            _row_output += op.GetName() or type(op).__name__
+                            
+                        for i, d in enumerate(gs.TFB_PARAM_DESCS):
                             r, g, b = bgr_to_rgb(d.m_color)
                             # choose black or white text depending on how bright the background is
                             luminance = 0.299 * r + 0.587 * g + 0.114 * b
                             fg = "30" if luminance > 128 else "97"
                             _row_output += f"\x1b[48;2;{r};{g};{b}m\x1b[{fg}m"
                             if d.m_kind.value == 7:
-                                _row_output += d.m_text if hasattr(d, "m_text") else "NO TEXT"
+                                _row_output += (
+                                    d.m_text if hasattr(d, "m_text") else "NO TEXT"
+                                )
                             elif d.m_kind.value == 0:
-                                _row_output += DbgSymbolName(d.m_target.get().index) # type: ignore
+                                if type(op) == VariableFind and i == 2:
+                                    _row_output += str(d.m_target.get().to_word())  # type: ignore
+                                else:
+                                    if (
+                                        d.m_target.get().sub  # type: ignore
+                                        + d.m_target.get().scope  # type: ignore
+                                        + d.m_target.get().member  # type: ignore
+                                        != 0
+                                    ):  # type: ignore
+                                        _row_output += repr(d.m_target.get())  # type: ignore
+                                    _row_output += DbgSymbolName(d.m_target.get().index)  # type: ignore
+
                             elif d.m_kind.value == 5:
-                                assert d.m_target is not None # type: ignore
-                                value = d.m_target.get() # type: ignore
+                                assert d.m_target is not None  # type: ignore
+                                value = d.m_target.get()  # type: ignore
                                 if d.m_choices == ["constant", "random"]:
                                     if value == FileScriptValueTag.VALUE_REFERENCE:
-                                        continue                          # variable: no dropdown
-                                    value &= 0x0F                            # constant / random
+                                        continue  # variable: no dropdown
+                                    value &= 0x0F  # constant / random
                                 _row_output += d.m_choices[value]
 
                             elif d.m_kind.value == 3:
-                                _row_output += str(d.m_value.get()) if d.m_value else "NO VALUE" # type: ignore
+                                _row_output += (
+                                    str(d.m_value.get()) if d.m_value else "NO VALUE"  # type: ignore
+                                )  # type: ignore
                             else:
                                 _row_output += f"-{d.m_kind}: {d.m_kind.value}-"
 
@@ -274,12 +345,9 @@ class OpContext(NamedObject):
                         _row_output += "\x1b[0m"
 
                         if _row_output != "\x1b[0m":
-                            print(_row_output) # type: ignore
+                            print(_row_output)  # type: ignore
                         else:
                             print(gs.TFB_PARAM_DESCS)
-
-                if self.ops:
-                    self.ops[gs.TFB_CURRENT_INSTRUCTION_IDX] = None
 
                 gs.gTfbParser.offset = gs.TFB_CURRENT_NEXT_INSTRUCTION_POS
 
@@ -305,7 +373,12 @@ class OpContext(NamedObject):
 
     # end virtual
 
-    def GetRefType(self, ref: FileScriptRef, mode: int) -> ScriptReference | None:
+    def GetRefType(
+        self, ref: FileScriptRef | None, mode: int
+    ) -> ScriptReference | None:
+        if ref is None:
+            return None
+
         scope = ref.scope
 
         _type: ScriptReference | None = None
@@ -337,7 +410,13 @@ class OpContext(NamedObject):
                 try:
                     _type = exposes[ref.member - 1]
                 except IndexError:
-                    raise IndexError(f"Tried to load expose slot {ref.member -1}, but last slot is {len(exposes)-1}")
+                    if _type.GetType() == TFBType_UserReference:
+                        _dbg_typeText = _type.GetBaseType()
+                    else:
+                        _dbg_typeText = str(_type)
+                    raise IndexError(
+                        f"Tried to load expose slot {ref.member - 1} on {_dbg_typeText}, but last slot is {len(exposes) - 1}"
+                    )
 
             if mode == 0x65:
                 _type = require(_type.GetBaseType()).GetType()
@@ -391,15 +470,33 @@ class OpContext(NamedObject):
                 return TFBType_ScriptActor()
             elif kind == BlockKind.BLOCK_FIND:
                 return cast(VariableFind, op).valueType.GetType()
+            elif kind == BlockKind.BLOCK_SELF:
+                # either spawn or control, spawn innerhits from control so we can cast for control
+                savedIdx = gs.TFB_CURRENT_INSTRUCTION_IDX
+                gs.TFB_CURRENT_INSTRUCTION_IDX = i
+                _type = self.GetRefType(cast(ObjectControl, op).target, kind)
+                gs.TFB_CURRENT_INSTRUCTION_IDX = savedIdx
+                return _type
+
+            elif kind == BlockKind.BLOCK_SUBSET:
+                # TODO: Implement after SetFindSub
+                raise NotImplementedError(
+                    "NOT IMPLEMENTED; can be implemented after SetFindSub"
+                )
+            #    savedIdx = gs.TFB_CURRENT_INSTRUCTION_IDX
+            #    gs.TFB_CURRENT_INSTRUCTION_IDX = i
+            #    _type = self.GetRefType(op.target, kind)
+            #    gs.TFB_CURRENT_INSTRUCTION_IDX = savedIdx
+            #    return _type
+
+            elif kind == BlockKind.BLOCK_EACH:
+                savedIdx = gs.TFB_CURRENT_INSTRUCTION_IDX
+                gs.TFB_CURRENT_INSTRUCTION_IDX = i
+                _type = self.GetRefType(cast(SetForEach, op).target, kind)
+                gs.TFB_CURRENT_INSTRUCTION_IDX = savedIdx
+                return _type
             else:
                 raise NotImplementedError()
-                # either self, subset or each
-                # savedIdx = gs.TFB_CURRENT_INSTRUCTION_IDX
-                # gs.TFB_CURRENT_INSTRUCTION_IDX = i
-                # _type = self.GetRefType(op.ref, kind)
-                # gs.TFB_CURRENT_INSTRUCTION_IDX = savedIdx
-                # return _type
-                return
 
         if kind == BlockKind.BLOCK_SELF:
             return TFBType_ScriptActor()
@@ -421,9 +518,11 @@ class OpContext(NamedObject):
         prior = [i for i in _DBG_UNREGISTERED_AT if i < curIdx]
         if prior:
             i = max(prior)
-            msg += f"; nearest preceding unregistered op: #{i} {_DBG_UNREGISTERED_AT[i]}"
+            msg += (
+                f"; nearest preceding unregistered op: #{i} {_DBG_UNREGISTERED_AT[i]}"
+            )
         raise LookupError(msg)
-        
+
     def InstantiateInto(self, inst: "OpContext"):
         pass
 

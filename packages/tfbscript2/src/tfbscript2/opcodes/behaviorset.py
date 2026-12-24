@@ -1,11 +1,11 @@
 from typing import override
 
-from ..opcodes.opbehavior import TFBType_Behavior
-from ..constants import COL_KEYWORD
-from ..util import Ref, require
-from ..file_structs import FileScriptRef
-from ..referencereader import ParamDesc
 from .. import globals as gs
+from ..constants import COL_KEYWORD
+from ..file_structs import FileScriptRef
+from ..opcodes.opbehavior import TFBType_Behavior
+from ..referencereader import ParamDesc
+from ..util import Ref, require
 from .opcode import OpCode
 
 

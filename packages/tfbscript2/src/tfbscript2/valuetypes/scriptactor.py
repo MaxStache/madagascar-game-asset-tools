@@ -1,17 +1,17 @@
-from typing import cast, final, override, TYPE_CHECKING
+from typing import TYPE_CHECKING, cast, final, override
 
 from madformats.lib.rw_basics import RwV3d
-from ..scriptreference import ScriptReference
 
-from .intpercentage import IntPercentage
-from .floatmeasurement import FloatMeasurement
-from .vectormeasurement import VectorMeasurement, TFBType_VectorMeasurement
-from .positionmeasurement import PositionMeasurement
-from .colormeasurement import ColorMeasurement
-from .referenceset import ReferenceSet
-from .intmeasurement import IntMeasurement
+from ..scriptreference import ScriptReference
 from .boolmeasurement import BoolMeasurement
+from .colormeasurement import ColorMeasurement
+from .floatmeasurement import FloatMeasurement
+from .intmeasurement import IntMeasurement
+from .intpercentage import IntPercentage
 from .placement import Placement, TFBType_Placement
+from .positionmeasurement import PositionMeasurement
+from .referenceset import ReferenceSet
+from .vectormeasurement import TFBType_VectorMeasurement, VectorMeasurement
 
 # from .. import globals as gs
 

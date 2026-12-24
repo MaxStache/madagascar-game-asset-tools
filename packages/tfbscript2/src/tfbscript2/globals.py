@@ -5,11 +5,11 @@ from typing import TYPE_CHECKING
 from madformats.lib.parser import Parser
 
 if TYPE_CHECKING:
+    from .nametable import SymbolScope, SymbolTableEntry
     from .opcodes.opcode import OpCode
     from .opcontext import OpContext
-    from .nametable import SymbolScope, SymbolTableEntry
-    from .scriptreference import ScriptReference
     from .referencereader import ParamDesc
+    from .scriptreference import ScriptReference
 
 from .constants import FLG_IsEditor
 
@@ -18,7 +18,7 @@ from .constants import FLG_IsEditor
 EXTENDED_DEBUG_MODE: bool = True
 EXTENDED_OP_CLONING: bool = True
 
-WRITE_VERBOSE_LOG: bool = False
+WRITE_VERBOSE_LOG: bool = True
 
 EDITOR_BUILD: bool = FLG_IsEditor
 PRINT_PARAM_DESCS: bool = True

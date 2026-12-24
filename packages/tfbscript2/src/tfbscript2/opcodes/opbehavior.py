@@ -1,13 +1,11 @@
 from typing import override
 
-from ..util import require
-
-from ..referencereader import ParamDesc
-
-from ..valuetypes.userreference import UserReference
 from .. import globals as gs
+from ..referencereader import ParamDesc
 from ..scriptreference import ScriptReference
-from .opcode import OpBlock, TFBType_OpCode, OpCode
+from ..util import require
+from ..valuetypes.userreference import UserReference
+from .opcode import OpBlock, OpCode, TFBType_OpCode
 
 
 class OpBehavior(OpBlock):
@@ -55,7 +53,7 @@ class OpBehavior(OpBlock):
 
     @override
     def ResetStatics(self):
-        TFBUser_Behavior.SetReferent(None, None)
+        TFBUser_Behavior().SetReferent(None, None)
 
     # --- end override
 
@@ -102,4 +100,16 @@ class OpShutDown(OpBehavior):
 TFBType_Behavior = OpBehavior("behavior")
 TFBType_NewBehavior = OpBehavior()
 
-TFBUser_Behavior = UserReference("behavior", TFBType_Behavior, TFBType_Behavior, 0)
+_userBehavior: UserReference | None = None
+
+
+def TFBUser_Behavior() -> UserReference:
+    global _userBehavior
+    if _userBehavior is None:
+        # Bind the global before declaring the symbol: ResolveOrDeclareSymbol can
+        # reach RegisterOps -> ResetStatics, which calls back into this getter.
+        _userBehavior = UserReference("behavior", TFBType_Behavior, None, 0)
+        _userBehavior.ResolveOrDeclareSymbol(
+            TFBType_Behavior, "behavior", TFBType_Behavior
+        )
+    return _userBehavior

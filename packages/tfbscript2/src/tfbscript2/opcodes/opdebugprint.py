@@ -1,15 +1,11 @@
 from typing import override
 
-from ..util import Ref, require
-
-from ..valuetypes.userreference import TFBType_UserReference
-
 from .. import globals as gs
-from .opcode import OpCode, TFBType_OpCode
-
 from ..file_structs import FileScriptRef
-
 from ..referencereader import ParamDesc
+from ..util import Ref, require
+from ..valuetypes.userreference import TFBType_UserReference
+from .opcode import OpCode, TFBType_OpCode
 
 s_printTargets = ["target", "host"]
 

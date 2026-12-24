@@ -1,13 +1,13 @@
 import copy
 from typing import override
 
-from ..valuetypes.referenceset import ReferenceSet
-from ..file_structs import FileScriptRef, FileScriptValue
-from ..util import Ref, require
-from ..constants import COL_KEYWORD
-from ..referencereader import ParamDesc, ValueParam
 from .. import globals as gs
-from .opcode import OpCode, OpBlock
+from ..constants import COL_KEYWORD
+from ..file_structs import FileScriptRef, FileScriptValue
+from ..referencereader import ParamDesc, ValueParam
+from ..util import Ref, require
+from ..valuetypes.referenceset import ReferenceSet
+from .opcode import OpBlock, OpCode
 
 
 class ValueSlide(OpBlock):

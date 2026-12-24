@@ -1,21 +1,17 @@
 from typing import override
 
-from ..util import require
-
-from ..valuetypes.referenceset import ReferenceSet
+from madformats.lib.rw_basics import RwV3d
 
 from ..scriptreference import ScriptReference
+from ..util import require
+from ..valuetypes.referenceset import ReferenceSet
 from .positionmeasurement import PositionMeasurement, TFBType_PositionMeasurement
-
-from madformats.lib.rw_basics import RwV3d
 
 
 class Placement(PositionMeasurement):
     m_unk04: int
     m_outbox: ReferenceSet
     m_clones: "PlacementSet"
-    m_self: "Placement"
-    m_unk3C: int
     # --end values
 
     @override

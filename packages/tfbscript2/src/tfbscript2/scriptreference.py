@@ -1,20 +1,17 @@
-from typing import TYPE_CHECKING, cast, override, final
-
-
-from .util import require
+from typing import TYPE_CHECKING, cast, final, override
 
 from . import globals as gs
-
 from .constants import LOCAL_BASE
-
+from .namedobject import NamedObject
 from .nametable import (
     BuildTypedName,
-    SymbolScope,
     NameHashNoCase,
+    SymbolScope,
     TFBFindGlobalSymbol,
     TFBGetSymbol,
 )
-from .namedobject import NamedObject
+from .util import require
+
 
 if TYPE_CHECKING:
     from .opcontext import OpContext
@@ -64,11 +61,12 @@ class ScriptReference(NamedObject):
         name: str | None,
         valueType: "ScriptReference | None",
     ) -> int:
-        from .valuetypes.userreference import TFBType_UserReference, UserReference
-        from .valuetypes.referenceset import TFBType_ReferenceSet
-        from .valuetypes.userset import UserSet
-        from .opcodes.opbehavior import OpBehavior
         from .nametable import SymbolTableEntry
+        from .opcodes.opbehavior import OpBehavior
+        from .valuetypes.referenceset import TFBType_ReferenceSet
+        from .valuetypes.scriptmessage import ScriptMessage, TFBType_ScriptMessage
+        from .valuetypes.userreference import TFBType_UserReference, UserReference
+        from .valuetypes.userset import UserSet
 
         if not gs.GUARD_TFB_GLOBAL_SYMBOLS:
             gs.TFB_SCOPES = [SymbolScope(), SymbolScope(), SymbolScope()]
@@ -112,9 +110,8 @@ class ScriptReference(NamedObject):
             obj = UserReference(str(hashedName), valueType, None, 0)
         elif self == TFBType_ReferenceSet():
             obj = UserSet(str(hashedName), valueType)
-        # TODO: Imp, missing TFBType_ScriptMessage
-        # elif self == TFBType_ScriptMessage:
-        #    pass
+        elif self == TFBType_ScriptMessage():
+            obj = ScriptMessage()
         else:
             obj = self
             if gs.TFB_BUILTIN_SYMBOL_COUNT != 0 and self.GetType() == self:

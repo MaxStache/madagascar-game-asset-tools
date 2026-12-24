@@ -1,8 +1,8 @@
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
-    from .executebuddy import ExecuteBuddy
     from ..scriptreference import ScriptReference
+    from .executebuddy import ExecuteBuddy
 
 
 class ScriptBuddy:

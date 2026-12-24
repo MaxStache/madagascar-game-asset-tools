@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING
 
 from madformats.lib.rw_basics import RwMatrix, RwV3d
+
 from ..util import Ref
 
 if TYPE_CHECKING:

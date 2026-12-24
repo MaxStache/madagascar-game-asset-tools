@@ -1,16 +1,12 @@
 from typing import override
 
-from ..constants import COL_KEYWORD
-
-from ..util import Ref, require
-
-from ..file_structs import FileScriptRef
-
-from ..referencereader import ParamDesc
-
 from .. import globals as gs
-from .opcode import OpCode
+from ..constants import COL_KEYWORD
+from ..file_structs import FileScriptRef
+from ..referencereader import ParamDesc
+from ..util import Ref, require
 from ..valuetypes.userreference import TFBType_UserReference
+from .opcode import OpCode
 
 
 class ObjectReference(OpCode):

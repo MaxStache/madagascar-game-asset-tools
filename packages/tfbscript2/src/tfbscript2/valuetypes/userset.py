@@ -1,9 +1,8 @@
 from typing import override
 
-from ..util import require
-
-from .referenceset import ReferenceSet
 from ..scriptreference import ScriptReference
+from ..util import require
+from .referenceset import ReferenceSet
 
 
 class UserSet(ReferenceSet):

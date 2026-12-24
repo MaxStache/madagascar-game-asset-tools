@@ -1,9 +1,10 @@
-from .valuetypes.intmeasurement import TFBType_IntMeasurement
-from .valuetypes.referenceset import TFBType_ReferenceSet
 from .scriptreference import ScriptReference
 
 
 def TFBIsTypeOf(obj: ScriptReference | None, _type: ScriptReference) -> int:
+    from .valuetypes.intmeasurement import TFBType_IntMeasurement
+    from .valuetypes.referenceset import TFBType_ReferenceSet
+
     assert obj
 
     want = _type.GetType()

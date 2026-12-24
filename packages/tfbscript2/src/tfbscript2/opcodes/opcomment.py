@@ -1,8 +1,7 @@
 from typing import override
 
-from ..referencereader import ParamDesc
-
 from .. import globals as gs
+from ..referencereader import ParamDesc
 from .opcode import OpCode, TFBType_OpCode
 
 

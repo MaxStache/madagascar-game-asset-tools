@@ -1,17 +1,12 @@
 import copy
 from typing import override
 
-from ..valuetypes.valueinterface import TFBType_ValueInterface
-
-from ..constants import COL_KEYWORD
-
-from ..util import Ref, require
-
-from ..file_structs import FileScriptRef, FileScriptValue
-
-from ..referencereader import ParamDesc, ValueParam
-
 from .. import globals as gs
+from ..constants import COL_KEYWORD
+from ..file_structs import FileScriptRef, FileScriptValue
+from ..referencereader import ParamDesc, ValueParam
+from ..util import Ref, require
+from ..valuetypes.valueinterface import TFBType_ValueInterface
 from .opcode import OpCode
 
 

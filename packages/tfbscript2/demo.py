@@ -1,6 +1,6 @@
 from tfbscript2.opcontext import OpContext
 
-SCRIPT = "ME_Race_check Point"
+SCRIPT = "mutiny/838_ME_DartBoard"
 
 with open(f"packages/tfbscript2/example_scripts/{SCRIPT}.ai", "rb") as f:
     data = f.read()

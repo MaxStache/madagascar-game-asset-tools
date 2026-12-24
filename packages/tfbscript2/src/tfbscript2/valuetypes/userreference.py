@@ -1,24 +1,23 @@
-from dataclasses import dataclass, field
 import struct
+from dataclasses import dataclass, field
 from typing import cast, override
 
 from madformats.lib.rw_basics import RWColor32, RwV3d
-from ..valuetypes.colormeasurement import TFBType_ColorMeasurement
 
-from ..util import require
-from .anglemeasurement import TFBType_AngleMeasurement
-from .valueinterface import ValueInterface
-from .intmeasurement import TFBType_IntMeasurement
-from .positionmeasurement import PositionMeasurement, TFBType_PositionMeasurement
 from ..scriptreference import ScriptReference
 from ..typecheck import TFBIsTypeOf
+from ..util import require
+from ..valuetypes.colormeasurement import TFBType_ColorMeasurement
+from .anglemeasurement import TFBType_AngleMeasurement
+from .intmeasurement import TFBType_IntMeasurement
+from .positionmeasurement import PositionMeasurement, TFBType_PositionMeasurement
+from .valueinterface import ValueInterface
 
 
 @dataclass
 class UserReference_array:
     data: list[int | bool | float] = field(default_factory=list)
     index: int = field(default=0)
-
 
 class UserReference_value:
     mem: bytearray

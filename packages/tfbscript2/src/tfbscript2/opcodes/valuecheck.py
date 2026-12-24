@@ -1,20 +1,15 @@
 import copy
 from typing import override
 
+from .. import globals as gs
 from ..constants import COL_KEYWORD
-
-from ..util import Ref, require
-
-from ..valuetypes.valueinterface import TFBType_ValueInterface
-
 from ..file_structs import FileScriptRef, FileScriptValue
 
 # from .constants import COL_KEYWORD, W_LABEL, FLG_IsEditor
-
 from ..referencereader import ParamDesc, RelOpParam, ValueParam
-
-from .. import globals as gs
-from .opcode import OpCode, OpBlock
+from ..util import Ref, require
+from ..valuetypes.valueinterface import TFBType_ValueInterface
+from .opcode import OpBlock, OpCode
 
 
 class ValueCheck(OpBlock):

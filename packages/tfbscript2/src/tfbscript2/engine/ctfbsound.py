@@ -1,5 +1,5 @@
-from .scriptbuddy import ScriptBuddy
 from ..scriptreference import ScriptReference
+from .scriptbuddy import ScriptBuddy
 
 
 class CTFBSound(ScriptBuddy):

@@ -6,6 +6,8 @@ COL_KEYWORD = 0xAA0000
 COL_WORD    = 0xFFFFFF
 COL_VALUE   = 0x616161
 
+FLT_MAX_F32 = 3.4028234663852886e38  # float value of FLT_MAX (bit pattern 0x7F7FFFFF)
+
 class RefContstants(IntEnum):
     REF_LOCALS = 0x3FC0D
     REF_FOUND = 0x3FFFA

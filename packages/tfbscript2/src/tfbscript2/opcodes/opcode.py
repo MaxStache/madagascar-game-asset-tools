@@ -46,16 +46,19 @@ class OpCode(ScriptReference):
 
 class OpRegistrar:
     def RegisterOps(self):
-        from .opbehavior import TFBType_NewBehavior, TFBType_Behavior
+        from .behaviorset import TFBType_BehaviorSet
+        from .memorycheck import TFBType_MemoryCheck
+        from .objectreference import TFBType_ObjectReference
+        from .objectremove import TFBType_ObjectRemove
+        from .opbehavior import TFBType_Behavior, TFBType_NewBehavior
         from .opcomment import TFBType_OpComment
         from .opdebugprint import TFBType_OpDebugPrint
-        from .variablecreate import TFBType_VariableCreate
-        from .objectreference import TFBType_ObjectReference
-        from .memorycheck import TFBType_MemoryCheck
-        from .behaviorset import TFBType_BehaviorSet
-        from .variablefind import TFBType_VariableFind
         from .opifelse import TFBType_OpIfElse
-        from .objectremove import TFBType_ObjectRemove
+        from .variablecreate import TFBType_VariableCreate
+        from .variablefind import TFBType_VariableFind
+        from .objectcontrol import TFBType_ObjectControl
+        from .objectspawn import TFBType_ObjectSpawn
+        from .objectdisplace import TFBType_ObjectDisplace    
 
         TFBType_NewBehavior.ResolveOrDeclareSymbol(
             TFBType_OpCode(), "new behavior", None
@@ -63,13 +66,13 @@ class OpRegistrar:
         TFBType_VariableCreate.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
         TFBType_VariableFind.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
         TFBType_MemoryCheck.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
-        # TODO: ObjectControl control
+        TFBType_ObjectControl.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
         TFBType_ObjectReference.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
         TFBType_BehaviorSet.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
-        # TODO: ObjectSpawn spawn (innerhits control)
+        TFBType_ObjectSpawn.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
         TFBType_ObjectRemove.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
         # TODO: ObjectReset reset
-        # TODO: ObjectDisplace displace
+        TFBType_ObjectDisplace.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
         TFBType_Behavior.ResetStatics()
         TFBType_OpComment.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)
         TFBType_OpDebugPrint.ResolveOrDeclareSymbol(TFBType_OpCode(), None, None)

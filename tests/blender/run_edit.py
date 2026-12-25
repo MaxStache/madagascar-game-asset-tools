@@ -36,11 +36,29 @@ def main() -> int:
     opaque = next(level.glob("*_Opaque.bsp"))
     col = next(level.glob("*_Col.bsp"))
     bpy.ops.import_scene.madagascar_bsp(
-        directory=str(level) + "/", files=[{"name": opaque.name}, {"name": col.name}]
+        directory=str(level) + "/", files=[{"name": opaque.name}, {"name": col.name}],
+        merge_layers=False,
     )
     r = bpy.data.objects[opaque.stem]
     c = bpy.data.objects[col.stem]
     n_r = len(r.data.polygons)
+
+    # --- Game Preview: display settings only, and they come back
+    scene, view = bpy.context.scene, bpy.context.scene.view_settings
+    value = lambda: bpy.data.node_groups["Madagascar Shading"].nodes["Brightness"].outputs[0].default_value  # noqa: E731
+    normal = (view.view_transform, view.look, 0.5, view.gamma)
+    view.exposure = 0.5
+    assert value() == 1.0
+    old = next(m for m in bpy.data.materials if m.madagascar_rw.is_rw)
+    old.node_tree.nodes.clear()  # like a material of an older add-on version
+    scene.madagascar_game_preview = True
+    assert (view.view_transform, view.exposure, value()) == ("Standard", 0.0, 2.0)
+    assert any(n.type == "GROUP" for n in old.node_tree.nodes)
+    scene.madagascar_game_preview = True  # twice must not forget the normal settings
+    scene.madagascar_game_preview = False
+    assert (view.view_transform, view.look, view.exposure, view.gamma) == normal, normal
+    assert value() == 1.0
+    scene.madagascar_game_preview = True  # stays on: the export below must not care
 
     # --- render world edits
     bm = bmesh.new()

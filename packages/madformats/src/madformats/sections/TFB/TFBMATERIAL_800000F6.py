@@ -34,6 +34,13 @@ _V_U8 = 0x0F0F000D
 
 @dataclass
 class RpTFBUVAnimation:
+    """Moving texture, applied when flags 0x1 and 0x2 are both set.
+
+    Game.exe FUN_0045e4f0, with t in seconds and frequency in radians per second:
+        u = fract(t * uScrollRate + sin(t * uFrequency + uPhase) * uAmplitude)
+        v likewise; (u, -v) is then added to the texture coordinates.
+    """
+
     uScrollRate: float = field(default=0.0)
     vScrollRate: float = field(default=0.0)
 

@@ -9,7 +9,7 @@ import numpy as np
 from bpy.props import BoolProperty, CollectionProperty, FloatProperty, StringProperty
 from bpy_extras.io_utils import ImportHelper
 
-from . import bpy_convert, islands, materials, textures
+from . import bpy_convert, ground, islands, materials, textures
 
 
 def _prefs(context):
@@ -73,6 +73,7 @@ def import_bsp_file(
     weld: bool = True,
     load_textures: bool = True,
     overlay: bool = False,
+    merge_layers: bool = True,
     extra_txd: str = "",
     library_cache: dict | None = None,
     material_cache: dict | None = None,
@@ -136,6 +137,10 @@ def import_bsp_file(
     level = _collection(level_name(path), root)
     sub = _collection(f"{level.name} {variant}", level)
     sub.objects.link(obj)
+    if variant != "Col":
+        islands.mark_layer_materials(obj)
+        if merge_layers:
+            ground.merge(me)  # the caller updates the materials with ground.refresh()
     if overlay:
         sector_overlay(f"{name} sectors", world, obj, sub)
     return obj
@@ -205,6 +210,12 @@ class IMPORT_SCENE_OT_madagascar_bsp(bpy.types.Operator, ImportHelper):
         "(position, colour, UV, weights)",
         default=True,
     )
+    merge_layers: BoolProperty(
+        name="One Mesh for Layers",
+        description="Merge the stacked copies of blended ground textures into one mesh that is "
+        "easy to edit. The export makes the copies again",
+        default=True,
+    )
     load_textures: BoolProperty(
         name="Load Textures",
         description="Decode textures from the level TXD next to the BSP and pack them",
@@ -253,6 +264,7 @@ class IMPORT_SCENE_OT_madagascar_bsp(bpy.types.Operator, ImportHelper):
                         weld=self.weld,
                         load_textures=self.load_textures,
                         overlay=self.sector_overlay,
+                        merge_layers=self.merge_layers,
                         extra_txd=self.extra_txd,
                         library_cache=lib_cache,
                         material_cache=mat_cache,
@@ -267,6 +279,7 @@ class IMPORT_SCENE_OT_madagascar_bsp(bpy.types.Operator, ImportHelper):
             wm.progress_end()
         if not imported:
             return {"CANCELLED"}
+        ground.refresh()
         for o in context.view_layer.objects:
             o.select_set(False)
         for o in imported:
@@ -284,6 +297,40 @@ class IMPORT_SCENE_OT_madagascar_bsp(bpy.types.Operator, ImportHelper):
             {"INFO"},
             f"Imported {len(imported)} BSP(s) in {time.perf_counter() - t0:.1f}s",
         )
+        return {"FINISHED"}
+
+
+class IMPORT_SCENE_OT_madagascar_txd(bpy.types.Operator, ImportHelper):
+    """Load the textures of a TXD. Textures already in this file are updated everywhere, new ones
+    can be picked in the RenderWare Material panel"""
+
+    bl_idname = "import_scene.madagascar_txd"
+    bl_label = "Import Madagascar TXD"
+    bl_options = {"REGISTER", "UNDO"}  # noqa: RUF012
+
+    filename_ext = ".txd"
+    filter_glob: StringProperty(default="*.txd", options={"HIDDEN"})
+
+    def invoke(self, context, event):
+        if context.scene.madagascar_txd_path:
+            self.filepath = context.scene.madagascar_txd_path
+        return super().invoke(context, event)
+
+    def execute(self, context):
+        path = Path(bpy.path.abspath(self.filepath))
+        try:
+            updated, added, failed = textures.import_txd(path)
+        except Exception as exc:  # noqa: BLE001
+            self.report({"ERROR"}, f"Could not read {path.name}: {exc}")
+            return {"CANCELLED"}
+        # materials whose texture was missing, or got another image by hand
+        for mat in bpy.data.materials:
+            if mat.madagascar_rw.is_rw and mat.madagascar_rw.textured:
+                materials.refresh_texture_node(mat)
+        context.scene.madagascar_txd_path = str(path)
+        if failed:
+            self.report({"WARNING"}, f"{len(failed)} texture(s) not readable: {', '.join(failed[:5])}")
+        self.report({"INFO"}, f"{path.name}: {updated} texture(s) updated, {added} new")
         return {"FINISHED"}
 
 

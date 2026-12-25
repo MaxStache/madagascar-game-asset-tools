@@ -54,7 +54,7 @@ def main() -> int:
     )
     files = [p.name for p in level.glob("*.bsp") if not p.stem.endswith("_NoShadow")]
     bpy.ops.import_scene.madagascar_bsp(
-        directory=str(level) + "/", files=[{"name": n} for n in files]
+        directory=str(level) + "/", files=[{"name": n} for n in files], merge_layers=False
     )
     # collections of Col / Sky are hidden on import, which skips their evaluation
     for lc in bpy.context.view_layer.layer_collection.children[0].children:

@@ -5,6 +5,8 @@ from pathlib import Path
 import bpy
 import numpy as np
 
+from . import swatch
+
 IMAGE_TAG = "madagascar_texture"  # custom property on images we created
 PLACEHOLDER_TAG = "madagascar_placeholder"
 
@@ -67,13 +69,41 @@ class TextureLibrary:
 
 
 def _existing(name: str):
-    img = bpy.data.images.get(name)
-    if img is not None and (IMAGE_TAG in img or PLACEHOLDER_TAG in img):
-        return img
+    """The image for an RW texture name (not case-sensitive, like the game)."""
     for img in bpy.data.images:
-        if img.get(IMAGE_TAG, "").lower() == name.lower():
+        own = img.get(IMAGE_TAG) or (img.name if PLACEHOLDER_TAG in img else "")
+        if own and own.lower() == name.lower():
             return img
     return None
+
+
+def texture_names() -> list[str]:
+    return sorted({i[IMAGE_TAG] for i in bpy.data.images if IMAGE_TAG in i}, key=str.lower)
+
+
+def _image_from_texture(tex, img=None):
+    """Decode a native texture into a packed image; ``img`` is replaced in place,
+    so every material using it shows the new pixels."""
+    rgba = tex.decode(0)
+    w, h = tex.struct.width, tex.struct.height
+    if tex.struct.mipmaps:
+        w, h = tex.struct.mipmaps[0].width or w, tex.struct.mipmaps[0].height or h
+    pixels = np.frombuffer(rgba, dtype=np.uint8)[: w * h * 4].reshape(h, w, 4)
+    pixels = pixels[::-1].astype(np.float32) / 255.0  # Blender rows are bottom-up
+
+    if img is None:
+        img = bpy.data.images.new(tex.struct.name, w, h, alpha=True)
+    else:
+        if tuple(img.size) != (w, h):
+            img.scale(w, h)
+        if PLACEHOLDER_TAG in img:
+            del img[PLACEHOLDER_TAG]
+    img.pixels.foreach_set(pixels.ravel())
+    img.update()
+    img[IMAGE_TAG] = tex.struct.name
+    img.pack()
+    swatch.forget()
+    return img
 
 
 def get_image(name: str, library: TextureLibrary | None):
@@ -88,25 +118,36 @@ def get_image(name: str, library: TextureLibrary | None):
     if tex is None:
         return img or _placeholder(name)
     try:
-        rgba = tex.decode(0)
+        return _image_from_texture(tex, img)
     except Exception as exc:  # noqa: BLE001
         print(f"[madagascar] could not decode texture {name}: {exc}")
         return img or _placeholder(name)
-    w, h = tex.struct.width, tex.struct.height
-    if tex.struct.mipmaps:
-        w, h = tex.struct.mipmaps[0].width or w, tex.struct.mipmaps[0].height or h
-    pixels = np.frombuffer(rgba, dtype=np.uint8)[: w * h * 4].reshape(h, w, 4)
-    pixels = pixels[::-1].astype(np.float32) / 255.0  # Blender rows are bottom-up
 
-    if img is not None:  # replace a placeholder in place, keeping users
-        img.scale(w, h)
-        del img[PLACEHOLDER_TAG]
-    else:
-        img = bpy.data.images.new(tex.struct.name, w, h, alpha=True)
-    img.pixels.foreach_set(pixels.ravel())
-    img[IMAGE_TAG] = tex.struct.name
-    img.pack()
-    return img
+
+def import_txd(path: str | Path) -> tuple[int, int, list[str]]:
+    """Load every texture of a TXD: (updated, added, names that failed)."""
+    from madformats.txd import load_txd
+
+    updated = added = 0
+    failed, seen = [], set()
+    for tex in load_txd(path).textures:
+        name = tex.struct.name
+        if name.lower() in seen:  # the first of two equal names counts
+            continue
+        seen.add(name.lower())
+        img = _existing(name)
+        try:
+            new = _image_from_texture(tex, img)
+        except Exception as exc:  # noqa: BLE001  # one bad texture must not stop the rest
+            print(f"[madagascar] could not decode texture {name}: {exc}")
+            failed.append(name)
+            continue
+        if img is None:
+            added += 1
+            new.use_fake_user = True  # not used by a material yet: keep it on save
+        else:
+            updated += 1
+    return updated, added, failed
 
 
 def _placeholder(name: str):

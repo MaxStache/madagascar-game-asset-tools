@@ -76,7 +76,7 @@ def _stream_verify_entities(stream: RW_StreamFile, verbose: bool = False) -> lis
 
         warns.append(
             f"EIDN03: {len(duplicate_names)} duplicate entity name(s): {shown}. "
-            "This can cause unknown behavior, actors that share names may not be properly referenceable in scripts.",
+            + "This can cause unknown behavior, actors that share names may not be properly referenceable in scripts.",
         )
 
     return warns
@@ -91,7 +91,7 @@ def _stream_verify_scripts(stream: RW_StreamFile, verbose: bool = False) -> list
         raise StreamVerifyError(
             "S01",
             "More than 800 script files loaded: "
-            f"{len(scripts)} scripts registered ( Max is 800, {len(scripts) - 800} too many )",
+            + f"{len(scripts)} scripts registered ( Max is 800, {len(scripts) - 800} too many )",
         )
 
     for script in stream.scripts():
@@ -102,7 +102,7 @@ def _stream_verify_scripts(stream: RW_StreamFile, verbose: bool = False) -> list
             raise StreamVerifyError(
                 "S02",
                 "Script´s local table doesn´t end with 'my::actor': "
-                f"{script.name}, last entry is: {scr.local_refs.entries[-1].string}",
+                + f"{script.name}, last entry is: {scr.local_refs.entries[-1].string}",
             )
 
     return []
@@ -122,7 +122,7 @@ def _stream_verify_proto_actor_refs(
                 raise StreamVerifyError(
                     "ACT01",
                     "CProtoActor - Missing model entity with GUID: "
-                    f"{model_ref.guid} ( referenced by {actor.tfbGetName()} ) While this may not cause a crash it is undefined behavior and should be fixed!",
+                    + f"{model_ref.guid} ( referenced by {actor.tfbGetName()} ) While this may not cause a crash it is undefined behavior and should be fixed!",
                 )
 
         # == SCRIPT ==
@@ -131,7 +131,7 @@ def _stream_verify_proto_actor_refs(
             if script_ref.resolveSoft(stream) is None:
                 warns.append(
                     "ACT02 CProtoActor - Missing script asset with GUID: "
-                    f"{script_ref.guid} ( referenced by {actor.tfbGetName()} ) While this may not cause a crash it is bad practice and should be fixed!",
+                    + f"{script_ref.guid} ( referenced by {actor.tfbGetName()} ) While this may not cause a crash it is bad practice and should be fixed!",
                 )
 
     return warns
@@ -162,7 +162,7 @@ def _stream_verify_tfb_model_refs(
             if anim_ref.resolveSoft(stream) is None:
                 warns.append(
                     f"MDL01: CTFBModel - Missing animation slot {hex(anim_ref.slot)}  asset with GUID: "
-                    f"{anim_ref.guid} ( referenced by CTFBModel: {model.tfbGetName()} )",
+                    + f"{anim_ref.guid} ( referenced by CTFBModel: {model.tfbGetName()} )",
                 )
 
         # == VISME ANIMATION SLOTS ==
@@ -172,7 +172,7 @@ def _stream_verify_tfb_model_refs(
                 raise StreamVerifyError(
                     "MDL02",
                     f"CTFBModel - Missing visme animation slot {hex(anim_ref.slot)} asset with GUID: "
-                    f"{anim_ref.guid} ( referenced by CTFBModel: {model.tfbGetName()} )",
+                    + f"{anim_ref.guid} ( referenced by CTFBModel: {model.tfbGetName()} )",
                 )
 
         # == EYELID ANIMATION SLOTS ==
@@ -182,7 +182,7 @@ def _stream_verify_tfb_model_refs(
                 raise StreamVerifyError(
                     "MDL03",
                     f"CTFBModel - Missing eyelid animation slot {hex(anim_ref.slot)} asset with GUID: "
-                    f"{anim_ref.guid} ( referenced by CTFBModel: {model.tfbGetName()} )",
+                    + f"{anim_ref.guid} ( referenced by CTFBModel: {model.tfbGetName()} )",
                 )
 
     return warns

@@ -26,6 +26,9 @@ from bpy.props import (
 )
 from mathutils import Vector
 
+from . import materials
+from .props import can_take_parts, targets_of
+
 MODIFIER = "Island View (do not apply)"
 NODE_GROUP = "Madagascar Island View"
 MAX_CELLS = 1024  # grid resolution limit per axis
@@ -126,7 +129,8 @@ def _world_objects(scene, *, overlays=False):
         for o in scene.objects
         if o.type == "MESH"
         and (
-            (o.madagascar_bsp.is_bsp and o.madagascar_bsp.variant != "Sky")
+            targets_of(o)
+            or (o.madagascar_bsp.is_bsp and o.madagascar_bsp.variant != "Sky")
             or (overlays and o.madagascar_bsp.is_overlay)
         )
     ]
@@ -208,6 +212,24 @@ def _set_modifier(obj, box):
     obj.update_tag()
 
 
+def face_stacks(me, co=None, corner=None, start=None):
+    """ID per face, the same for all faces with the same corner positions."""
+    if co is None:
+        co = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        co = co.reshape(-1, 3)
+        corner = np.empty(len(me.loops), np.int32)
+        me.loops.foreach_get("vertex_index", corner)
+        start = np.empty(len(me.polygons), np.int32)
+        me.polygons.foreach_get("loop_start", start)
+    if not start.size:
+        return np.zeros(0, np.int64)
+    pos = np.unique(np.round(co, 2) + 0.0, axis=0, return_inverse=True)[1].reshape(-1)
+    # order-independent hash of the corner positions
+    rnd = np.random.default_rng(0).integers(1, 2**63, pos.max() + 1, dtype=np.uint64)
+    return np.unique(np.add.reduceat(rnd[pos[corner]], start), return_inverse=True)[1].reshape(-1)
+
+
 def _face_layers(obj, co, corner, start):
     """Texture layer per face: 0 = base, 1 = first blended copy, ...
 
@@ -217,11 +239,7 @@ def _face_layers(obj, co, corner, start):
     order. Two-sided faces (same material twice) are one layer."""
     if not start.size:
         return np.zeros(0, np.int64)
-    pos = np.unique(np.round(co, 2) + 0.0, axis=0, return_inverse=True)[1].reshape(-1)
-    # order-independent hash of the corner positions
-    rnd = np.random.default_rng(0).integers(1, 2**63, pos.max() + 1, dtype=np.uint64)
-    stack = np.unique(np.add.reduceat(rnd[pos[corner]], start), return_inverse=True)[1].reshape(-1)
-
+    stack = face_stacks(obj.data, co, corner, start)
     slots = obj.material_slots
     order = np.arange(max(len(slots), 1), dtype=np.int64)
     for i, s in enumerate(slots):
@@ -236,6 +254,24 @@ def _face_layers(obj, co, corner, start):
     )
     first = np.searchsorted(keys, keys // width * width)
     return (np.arange(keys.size) - first)[which.reshape(-1)]
+
+
+def mark_layer_materials(obj) -> None:
+    """Tell the material previews which materials are used as upper layers."""
+    me = obj.data
+    if not len(me.polygons):
+        return
+    co = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    corner = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get("vertex_index", corner)
+    start = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get("loop_start", start)
+    slot = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get("material_index", slot)
+    for i in np.unique(slot[_face_layers(obj, co.reshape(-1, 3), corner, start) > 0]).tolist():
+        if i < len(obj.material_slots) and (mat := obj.material_slots[i].material):
+            materials.mark_layer(mat)
 
 
 def _set_hidden(obj, box, layer):
@@ -257,7 +293,7 @@ def _set_hidden(obj, box, layer):
     start = np.empty(len(me.polygons), np.int32)
     me.polygons.foreach_get("loop_start", start)
     face = np.logical_or.reduceat(outside[corner], start) if start.size else np.zeros(0, bool)
-    if layer:
+    if layer and "madagascar_layers" not in me.attributes:  # merged: no copies to hide
         face |= np.minimum(_face_layers(obj, co, corner, start), 2) != layer - 1
 
     # vertices and edges go with their faces, loose ones with the box
@@ -278,7 +314,7 @@ def _set_hidden(obj, box, layer):
     me.update()
 
 
-def _apply(context, index):
+def apply_view(context, index):
     """Show only island ``index`` (-1: all), limited to the chosen texture layer."""
     scene = context.scene
     state = scene.madagascar_islands
@@ -289,7 +325,9 @@ def _apply(context, index):
     box = _view_box(state.items, index) if index >= 0 else None
     for obj in _world_objects(scene, overlays=True):
         _set_modifier(obj, box)
-        _set_hidden(obj, box, state.layer)
+        # a mesh shared by several parts has one hide state: leave it alone
+        if not targets_of(obj) or obj.data.users == 1:
+            _set_hidden(obj, box, state.layer)
     if box is None:
         ng = bpy.data.node_groups.get(NODE_GROUP)
         if ng is not None and ng.users == 0:
@@ -334,10 +372,12 @@ def scan(context) -> int:
         obj.update_from_editmode()
     if state.active >= 0 or state.layer:
         state.layer = 0
-        _apply(context, -1)
+        apply_view(context, -1)
     context.view_layer.update()
     objects = _world_objects(scene)
-    scale = objects[0].madagascar_bsp.import_scale if objects else 1.0
+    scale = next(
+        (o.madagascar_bsp.import_scale for o in objects if can_take_parts(o)), 1.0
+    )
     renamed = [
         (i.name, (Vector(i.box_min) + Vector(i.box_max)) / 2)
         for i in state.items
@@ -413,7 +453,7 @@ class MADAGASCAR_OT_isolate_island(bpy.types.Operator):
         if not 0 <= self.index < len(state.items):
             self.report({"ERROR"}, "No such island: use Find Islands")
             return {"CANCELLED"}
-        _apply(context, self.index)
+        apply_view(context, self.index)
         state.index = self.index
         item = state.items[self.index]
         _frame(context, item.box_min, item.box_max)
@@ -432,7 +472,7 @@ class MADAGASCAR_OT_show_all_islands(bpy.types.Operator):
         return context.mode in {"OBJECT", "EDIT_MESH"}
 
     def execute(self, context):
-        _apply(context, -1)
+        apply_view(context, -1)
         items = context.scene.madagascar_islands.items
         if items:
             _frame(
@@ -445,13 +485,13 @@ class MADAGASCAR_OT_show_all_islands(bpy.types.Operator):
 
 class MADAGASCAR_OT_show_layer(bpy.types.Operator):
     """Show one texture layer in Edit Mode. Terrain textures are blended by stacking copies of the
-    same faces: an opaque base and one or two copies faded by vertex alpha"""
+    same faces: an opaque base and copies faded by vertex alpha"""
 
     bl_idname = "madagascar.show_layer"
     bl_label = "Show Texture Layer"
     bl_options = {"REGISTER", "UNDO"}  # noqa: RUF012
 
-    layer: IntProperty(min=0, max=3, options={"HIDDEN"})
+    layer: IntProperty(min=0, options={"HIDDEN"})
 
     @classmethod
     def poll(cls, context):
@@ -460,7 +500,7 @@ class MADAGASCAR_OT_show_layer(bpy.types.Operator):
     def execute(self, context):
         state = context.scene.madagascar_islands
         state.layer = self.layer
-        _apply(context, state.active)
+        apply_view(context, state.active)
         return {"FINISHED"}
 
 
@@ -552,27 +592,6 @@ class MADAGASCAR_PT_islands(bpy.types.Panel):
         layout.operator(MADAGASCAR_OT_scan_islands.bl_idname, icon="FILE_REFRESH")
 
 
-class MADAGASCAR_PT_layers(bpy.types.Panel):
-    bl_label = "Texture Layers (Edit Mode)"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "Madagascar"
-
-    def draw(self, context):
-        state = context.scene.madagascar_islands
-        layout = self.layout
-        row = layout.row(align=True)
-        for layer, text in enumerate(("All", "Base", "2nd", "3rd+")):
-            row.operator(
-                MADAGASCAR_OT_show_layer.bl_idname, text=text, depress=state.layer == layer
-            ).layer = layer
-        if state.layer:
-            col = layout.column(align=True)
-            col.label(text="Moving vertices now leaves", icon="ERROR")
-            col.label(text="the hidden layers behind", icon="BLANK1")
-        layout.operator(MADAGASCAR_OT_select_stacked.bl_idname, icon="STICKY_UVS_LOC")
-
-
 classes = (
     MadagascarIsland,
     MadagascarIslands,
@@ -583,7 +602,6 @@ classes = (
     MADAGASCAR_OT_select_stacked,
     MADAGASCAR_UL_islands,
     MADAGASCAR_PT_islands,
-    MADAGASCAR_PT_layers,
 )
 
 

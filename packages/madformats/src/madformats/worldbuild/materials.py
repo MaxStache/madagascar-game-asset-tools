@@ -12,7 +12,12 @@ from dataclasses import dataclass, field
 
 from madformats.lib.rw_basics import RWColor32
 from madformats.sections.MATERIAL_0007 import RW_Material
-from madformats.sections.MATERIALEFFECTSPLUGIN_0120 import RW_MaterialEffectsPlugin
+from madformats.sections.MATERIALEFFECTSPLUGIN_0120 import (
+    RW_MaterialEffectsPlugin,
+    RW_MaterialEffectsPlugin_EffectType,
+    RW_MatFXEffectNull,
+    RW_MatFXEffectUVTransform,
+)
 from madformats.sections.STRING_0002 import RW_String
 from madformats.sections.TEXTURE_0006 import RW_Texture
 from madformats.sections.TFB.TFBMATERIAL_800000F6 import (
@@ -120,6 +125,20 @@ def material_fields(m: RW_Material) -> MaterialFields:
     return f
 
 
+def _sync_uv_effect(m: RW_Material, moving: bool) -> None:
+    """The MatFX UV transform chunk of a moving texture. In the shipped worlds
+    exactly the materials with UV animation have one, before the TFB chunk."""
+    uv = RW_MaterialEffectsPlugin_EffectType.rwMATFXEFFECTUVTRANSFORM
+    fx = _find(m, RW_MaterialEffectsPlugin)
+    if moving and fx is None:
+        fx = RW_MaterialEffectsPlugin(
+            effectType=uv, effects=[RW_MatFXEffectUVTransform(), RW_MatFXEffectNull()]
+        )
+        m.extension.children.insert(0, fx)
+    elif not moving and fx is not None and fx.effectType == uv:
+        m.extension.children = [c for c in m.extension.children if c is not fx]
+
+
 def apply_material_fields(
     m: RW_Material, f: MaterialFields, prototype: RW_Material | None = None
 ) -> RW_Material:
@@ -156,6 +175,7 @@ def apply_material_fields(
             m.extension.children.append(tfb)
         if tfb.is_typed:
             tfb.flags = RpTFBMaterialFlags.decode(f.tfb_flags)
+            _sync_uv_effect(m, tfb.flags.uvTransform)
             tfb.blendMode = f.tfb_blend_mode
             tfb.alphaTestRef = f.tfb_alpha_ref
             tfb.alphaTestFunc = f.tfb_alpha_func

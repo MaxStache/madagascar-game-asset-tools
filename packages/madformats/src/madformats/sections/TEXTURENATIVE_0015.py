@@ -1,7 +1,9 @@
 import io
 import struct
+import sys
 from dataclasses import dataclass, field
 from enum import Enum
+from functools import lru_cache
 from pathlib import Path
 from typing import BinaryIO, override
 
@@ -96,12 +98,26 @@ def is_power_of_two(value: int) -> bool:
     return value > 0 and value & (value - 1) == 0
 
 
+def nearest_power_of_two(value: int, onlyLower: bool = False) -> int:
+    if value < 1:
+        return 1
+
+    lower = 1 << (value.bit_length() - 1)
+    upper = lower * 2
+
+    if onlyLower:
+        nearest = lower
+    else:
+        nearest = lower if value - lower < upper - value else upper
+    return min(nearest, MAX_TEXTURE_DIMENSION)
+
+
 def validate_texture_name(name: str, field_name: str = "name"):
     """Raise if a texture name will not survive the fixed 32 byte field."""
     if len(name) > MAX_TEXTURE_NAME_LENGTH:
         raise ValueError(
             f"Texture {field_name} {name!r} is {len(name)} characters, "
-            f"max is {MAX_TEXTURE_NAME_LENGTH}",
+            + f"max is {MAX_TEXTURE_NAME_LENGTH}",
         )
 
     if not name.isascii():
@@ -121,13 +137,14 @@ def validate_texture_size(width: int, height: int):
         if not is_power_of_two(value):
             raise ValueError(
                 f"Texture {edge} {value} must be a power of two "
-                "(the Xbox swizzler corrupts anything else)",
+                + "(the Xbox swizzler corrupts anything else, "
+                + f"nearest lower power of two: {nearest_power_of_two(value, onlyLower=True)})",
             )
 
         if value > MAX_TEXTURE_DIMENSION:
             raise ValueError(
                 f"Texture {edge} {value} does not fit the u16 field "
-                f"(max {MAX_TEXTURE_DIMENSION})",
+                + f"(max {MAX_TEXTURE_DIMENSION})",
             )
 
 
@@ -982,6 +999,20 @@ def _morton_encode(x: int, y: int) -> int:
     return _spread_bits(x) | (_spread_bits(y) << 1)
 
 
+@lru_cache(maxsize=32)
+def _swizzle_order(width: int, height: int) -> "np.ndarray":
+    """Swizzled texel index of every texel, in scanline order (power of two sizes)."""
+    block_size = min(width, height)
+    x = np.arange(width, dtype=np.int64)
+    y = np.arange(height, dtype=np.int64)[:, None]
+    # The longer edge is cut into square blocks, so one of the two is always 0.
+    block = x // block_size + y // block_size
+    order = block * block_size**2 + _morton_encode(x % block_size, y % block_size)
+    order = order.ravel()
+    order.flags.writeable = False  # cached, so shared between callers
+    return order
+
+
 def unswizzle(data: bytes, width: int, height: int, bpp: int = 1) -> bytearray:
     """Unswizzle Xbox Z-order (Morton curve) texture data.
 
@@ -995,6 +1026,17 @@ def unswizzle(data: bytes, width: int, height: int, bpp: int = 1) -> bytearray:
         Linear (scanline-order) texel data.
 
     """
+    if np is not None and is_power_of_two(width) and is_power_of_two(height):
+        # Texels missing from truncated data stay zero.
+        available = min(len(data) // bpp, width * height)
+        texels = np.zeros((width * height, bpp), dtype=np.uint8)
+        texels[:available] = np.frombuffer(
+            data,
+            dtype=np.uint8,
+            count=available * bpp,
+        ).reshape(available, bpp)
+        return bytearray(texels[_swizzle_order(width, height)].tobytes())
+
     out = bytearray(width * height * bpp)
 
     if width >= height:
@@ -1042,6 +1084,17 @@ def swizzle(data: bytes, width: int, height: int, bpp: int = 1) -> bytearray:
 
     """
     validate_texture_size(width, height)
+
+    if np is not None:
+        # Texels missing from truncated data stay zero.
+        available = min(len(data) // bpp, width * height)
+        texels = np.zeros((width * height, bpp), dtype=np.uint8)
+        texels[_swizzle_order(width, height)[:available]] = np.frombuffer(
+            data,
+            dtype=np.uint8,
+            count=available * bpp,
+        ).reshape(available, bpp)
+        return bytearray(texels.tobytes())
 
     out = bytearray(width * height * bpp)
 
@@ -1447,13 +1500,21 @@ def create_texture(
     tex.struct.width = width
     tex.struct.height = height
     tex.struct.bitdeph = depth
+    # The game copies these straight into the D3D sampler state, where 0 is not
+    # a valid filter or address mode.
+    tex.struct.filter_mode = (
+        RW_TextureNative_FilterMode.LINEAR_MIP_LINEAR
+        if generate_mipmaps
+        else RW_TextureNative_FilterMode.LINEAR
+    )
+    tex.struct.addressing_modes = (
+        RW_TextureNative_AddressingMode.WRAP,
+        RW_TextureNative_AddressingMode.WRAP,
+    )
+    tex.struct.tex_code_type = 4  # rwRASTERTYPETEXTURE, as every shipped texture
 
     # Determine alpha
-    has_alpha = False
-    for i in range(3, len(rgba), 4):
-        if rgba[i] != 255:
-            has_alpha = True
-            break
+    has_alpha = rgba[3::4].count(255) != width * height
     tex.struct.has_alpha = has_alpha
 
     if dxt:
@@ -1463,15 +1524,15 @@ def create_texture(
         if dxt not in _XBOX_COMPRESSION_BY_DXT_LEVEL:
             raise ValueError(
                 f"Unsupported DXT level: {dxt} "
-                f"(supported: {sorted(_XBOX_COMPRESSION_BY_DXT_LEVEL)})",
+                 + f"(supported: {sorted(_XBOX_COMPRESSION_BY_DXT_LEVEL)})",
             )
         tex.struct.dxt_compression = _XBOX_COMPRESSION_BY_DXT_LEVEL[dxt]
         tex.struct.raster_format = RWTextureRasterFormat(
             RWTextureFormat.FORMAT_8888,
+            generate_mipmaps,  # autoMipmap: the game only loads level 0
             False,
             False,
-            False,
-            True,
+            generate_mipmaps,
         )
         tex.struct.bitdeph = 16  # DXT block depth
 
@@ -1490,10 +1551,10 @@ def create_texture(
         # Palettized PAL8
         tex.struct.raster_format = RWTextureRasterFormat(
             RWTextureFormat.FORMAT_8888,
-            False,
+            generate_mipmaps,  # autoMipmap: the game only loads level 0
             True,
             False,
-            True,
+            generate_mipmaps,
         )
         palette, indices = _quantize_to_palette(rgba, width, height, 256)
         tex.struct.palette = palette
@@ -1528,10 +1589,10 @@ def create_texture(
         # Uncompressed 32-bit BGRA
         tex.struct.raster_format = RWTextureRasterFormat(
             RWTextureFormat.FORMAT_8888,
+            generate_mipmaps,  # autoMipmap: the game only loads level 0
             False,
             False,
-            False,
-            True,
+            generate_mipmaps,
         )
         bgra = _rgba_to_bgra(rgba)
         if platform == RW_TextureNative_PlatformId.XBOX:
@@ -1559,10 +1620,10 @@ def create_texture(
     elif depth == 16:
         tex.struct.raster_format = RWTextureRasterFormat(
             RWTextureFormat.FORMAT_1555,
+            generate_mipmaps,  # autoMipmap: the game only loads level 0
             False,
             False,
-            False,
-            True,
+            generate_mipmaps,
         )
         packed = _rgba_to_1555(rgba, width, height)
         if platform == RW_TextureNative_PlatformId.XBOX:
@@ -1616,6 +1677,16 @@ def _downsample_rgba(rgba: bytes, w: int, h: int) -> bytearray:
     """Simple 2x2 box filter downsample."""
     nw = max(w // 2, 1)
     nh = max(h // 2, 1)
+
+    if np is not None:
+        pixels = np.frombuffer(rgba, dtype=np.uint8).reshape(h, w, 4)
+        # A 1 pixel edge has no second row/column, so it is sampled twice.
+        rows = np.minimum(np.arange(nh * 2), h - 1)
+        cols = np.minimum(np.arange(nw * 2), w - 1)
+        quads = pixels[rows][:, cols].reshape(nh, 2, nw, 2, 4)
+        total = quads.sum(axis=(1, 3), dtype=np.uint16)
+        return bytearray((total // 4).astype(np.uint8).tobytes())
+
     out = bytearray(nw * nh * 4)
     for y in range(nh):
         for x in range(nw):
@@ -1671,16 +1742,9 @@ def _quantize_to_palette(
     max_colors: int,
 ) -> tuple[list[PaletteEntry], bytearray]:
     """Simple median-cut-ish palette quantization. Returns (palette, indices)."""
-    # Collect unique colors
-    color_counts: dict[tuple[int, int, int, int], int] = {}
-    pixels: list[tuple[int, int, int, int]] = []
-    for i in range(w * h):
-        off = i * 4
-        c = (rgba[off], rgba[off + 1], rgba[off + 2], rgba[off + 3])
-        pixels.append(c)
-        color_counts[c] = color_counts.get(c, 0) + 1
-
-    unique = list(color_counts.keys())
+    # Collect unique colors, in order of first appearance
+    packed = memoryview(rgba)[: w * h * 4].cast("I")
+    unique = [tuple(c.to_bytes(4, sys.byteorder)) for c in dict.fromkeys(packed)]
 
     if len(unique) <= max_colors:
         # All colors fit directly
@@ -1688,8 +1752,8 @@ def _quantize_to_palette(
         # Pad to max_colors
         while len(palette) < max_colors:
             palette.append(PaletteEntry(0, 0, 0, 255))
-        color_to_idx = {c: i for i, c in enumerate(unique)}
-        indices = bytearray(pixels_to_idx(pixels, color_to_idx))
+        color_to_idx = {c: i for i, c in enumerate(dict.fromkeys(packed))}
+        indices = bytearray(map(color_to_idx.__getitem__, packed))
     else:
         # Simple uniform quantization
         palette: list[PaletteEntry] = []
@@ -1708,13 +1772,6 @@ def _quantize_to_palette(
     return palette, indices
 
 
-def pixels_to_idx(
-    pixels: list[tuple[int, int, int, int]],
-    color_to_idx: dict[tuple[int, int, int, int], int],
-) -> bytearray:
-    return bytearray(color_to_idx.get(p, 0) for p in pixels)
-
-
 def _quantize_with_palette(
     rgba: bytes,
     w: int,
@@ -1730,23 +1787,25 @@ def _quantize_with_palette(
 
     # Fast path: vectorized nearest-palette lookup.
     if np is not None and pal_rgba:
-        pixels = (
-            np.frombuffer(rgba, dtype=np.uint8).reshape(pixel_count, 4).astype(np.int16)
-        )
-        pal = np.asarray(pal_rgba, dtype=np.int16)
-        out = np.empty(pixel_count, dtype=np.uint8)
+        # Only look up each distinct color once.
+        packed = np.frombuffer(rgba, dtype=np.uint32, count=pixel_count)
+        colors, inverse = np.unique(packed, return_inverse=True)
+        channels = colors.view(np.uint8).reshape(-1, 4).astype(np.float32)
+        pal = np.asarray(pal_rgba, dtype=np.float32)
+        pal_sq = (pal * pal).sum(axis=1)
+        nearest = np.empty(len(colors), dtype=np.uint8)
 
         # Chunk to avoid large temporary arrays on big textures.
         chunk_size = 16384
-        pal_i32 = pal.astype(np.int32)
-        for start in range(0, pixel_count, chunk_size):
-            end = min(start + chunk_size, pixel_count)
-            block = pixels[start:end].astype(np.int32)
-            diff = block[:, None, :] - pal_i32[None, :, :]
-            dist = np.sum(diff * diff, axis=2)
-            out[start:end] = np.argmin(dist, axis=1).astype(np.uint8)
+        for start in range(0, len(colors), chunk_size):
+            block = channels[start : start + chunk_size]
+            # |c - p|^2 without the |c|^2 term, which is the same for every
+            # palette entry. All values are integers below 2^24, so float32 is
+            # exact and ties still go to the lowest index.
+            dist = pal_sq - 2 * (block @ pal.T)
+            nearest[start : start + chunk_size] = np.argmin(dist, axis=1)
 
-        return bytearray(out.tobytes())
+        return bytearray(nearest[inverse].tobytes())
 
     # Fallback path (no NumPy): exact match shortcut + nearest-color scan.
     exact_lookup = {c: i for i, c in enumerate(pal_rgba)}

@@ -15,7 +15,7 @@ from madformats.lib.rw_basics import (
 from madformats.lib.rwConstants import RWSectionType
 from madformats.lib.writer import write_u16, write_u32
 from madformats.sections.EXTENSION_0003 import RW_Extension
-from madformats.sections.TEXTURENATIVE_0015 import RW_TextureNative
+from madformats.sections.TEXTURENATIVE_0015 import RW_TextureNative, create_texture
 
 # textureCount is a u16 from RW 3.6 on, which every Madagascar dictionary is.
 MAX_TEXTURES_PER_DICTIONARY = 0xFFFF
@@ -184,11 +184,26 @@ class RW_TextureDictionary(RW_Section):
         if len(self.textures) >= MAX_TEXTURES_PER_DICTIONARY:
             raise ValueError(
                 "A texture dictionary can hold at most "
-                f"{MAX_TEXTURES_PER_DICTIONARY} textures",
+                + f"{MAX_TEXTURES_PER_DICTIONARY} textures",
             )
 
         self.textures.append(texture)
         self.struct.textureCount = len(self.textures)
+
+    def add_texture_from_image(self, name: str, filepath: Path | str):
+        from PIL import Image  # not in Blender, which reads TXDs with this module
+
+        image = Image.open(filepath).convert("RGBA")
+        
+        self.add_texture(
+            create_texture(
+                name=name,
+                rgba=image.tobytes(),
+                width=image.size[0],
+                height=image.size[1],
+            ),
+        )
+
 
     def find_texture_by_name(self, name: str) -> RW_TextureNative | None:
         """Find a texture by name in the dictionary."""

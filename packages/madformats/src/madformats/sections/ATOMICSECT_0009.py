@@ -26,8 +26,8 @@ class RW_AtomicSector_Struct(RW_Section):
     numTriangles: int = 0  # u32
     numVertices: int = 0  # u32
 
-    boxMax: RwV3d = field(default_factory=RwV3d)
-    boxMin: RwV3d = field(default_factory=RwV3d)
+    boxInf: RwV3d = field(default_factory=RwV3d)
+    boxSup: RwV3d = field(default_factory=RwV3d)
 
     collSectorPresent: int = 0  # u32
     unused: int = 0  # u32 always 0 in tested files
@@ -71,8 +71,8 @@ class RW_AtomicSector_Struct(RW_Section):
         atsec_s.numTriangles = parser.readUint32()
         atsec_s.numVertices = parser.readUint32()
 
-        atsec_s.boxMax = RwV3d.read(parser)
-        atsec_s.boxMin = RwV3d.read(parser)
+        atsec_s.boxInf = RwV3d.read(parser)
+        atsec_s.boxSup = RwV3d.read(parser)
 
         atsec_s.collSectorPresent = parser.readUint32()
         atsec_s.unused = parser.readUint32()
@@ -114,8 +114,8 @@ class RW_AtomicSector_Struct(RW_Section):
         if consumed != atsec_s.header.size:
             raise ValueError(
                 f"RW_AtomicSector_Struct consumed {consumed} bytes but header "
-                f"declares {atsec_s.header.size} (numVertices={atsec_s.numVertices}, "
-                f"numTriangles={atsec_s.numTriangles}, worldFlags=0x{worldFlags.encode():08X})",
+                 f"declares {atsec_s.header.size} (numVertices={atsec_s.numVertices}, "
+                 f"numTriangles={atsec_s.numTriangles}, worldFlags=0x{worldFlags.encode():08X})",
             )
 
         return atsec_s
@@ -126,7 +126,7 @@ class RW_AtomicSector_Struct(RW_Section):
         if worldFlags is None:
             raise ValueError(
                 "RW_AtomicSector_Struct.write needs the owning RW_AtomicSector as "
-                "`parent` to resolve worldFlags",
+                 "`parent` to resolve worldFlags",
             )
 
         # The counts are what the reader trusts; keep them in sync with the
@@ -140,8 +140,8 @@ class RW_AtomicSector_Struct(RW_Section):
         write_u32(buf, self.numTriangles)
         write_u32(buf, self.numVertices)
 
-        self.boxMax.write(buf)
-        self.boxMin.write(buf)
+        self.boxInf.write(buf)
+        self.boxSup.write(buf)
 
         write_u32(buf, self.collSectorPresent)
         write_u32(buf, self.unused)
@@ -154,7 +154,7 @@ class RW_AtomicSector_Struct(RW_Section):
             if len(colors) != self.numVertices:
                 raise ValueError(
                     f"rpWORLDPRELIT set but sector has {len(colors)} colors for "
-                    f"{self.numVertices} vertices",
+                     f"{self.numVertices} vertices",
                 )
             for color in colors:
                 color.write(buf)
@@ -171,7 +171,7 @@ class RW_AtomicSector_Struct(RW_Section):
             if len(uvs) != self.numVertices:
                 raise ValueError(
                     f"{numUVSets} UV set(s) declared but sector has {len(uvs)} UVs "
-                    f"for {self.numVertices} vertices",
+                     f"for {self.numVertices} vertices",
                 )
             for uv in uvs:
                 write_f32(buf, uv.u)
@@ -207,8 +207,14 @@ class RW_AtomicSector(RW_Section):
     @classmethod
     @override
     def read(
-        cls, parser: Parser, parent: RW_Section | None, worldFlags: RpWorldFlags
-    ) -> "RW_AtomicSector":  # pyright: ignore[reportIncompatibleMethodOverride]
+        cls,
+        parser: Parser,
+        parent: RW_Section | None = None,
+        worldFlags: RpWorldFlags | None = None,
+    ) -> "RW_AtomicSector":
+        assert worldFlags is not None, (
+            "worldFlags must be provided to read RW_AtomicSector"
+        )
         atsec = cls()
         atsec.worldFlags = worldFlags
         atsec.header = RWHeader.read(parser)

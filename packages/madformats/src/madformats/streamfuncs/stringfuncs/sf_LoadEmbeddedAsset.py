@@ -3,7 +3,7 @@ import io
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, BinaryIO, override
+from typing import Any, BinaryIO, Literal, override
 
 from madformats.lib.parser import Parser
 from madformats.lib.rw_basics import RW_StreamFunc, RWHeader, expect_chunk_type_or_raise
@@ -173,3 +173,7 @@ class RW_sf_LoadEmbeddedAsset(RW_StreamFunc):
             raise ValueError(f"Path does not exist: {Path(directory)}")
 
         self.exportTo(Path(directory, self.name))
+
+    def asParser(self, endian: Literal["little", "big"] = "little") -> Parser:
+        """Creates a parser from data in embedded asset"""
+        return Parser(self.data, endian=endian)

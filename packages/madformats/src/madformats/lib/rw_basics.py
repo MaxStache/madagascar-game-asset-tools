@@ -53,10 +53,6 @@ def _write_header(f: BinaryIO, chunk_type: int, size: int, stamp: int):  # type:
 
 class RwBool:
     """A 32-bit RenderWare boolean: 0 is false, anything else is true.
-
-    Keeps the raw value so it is written back unchanged, e.g. global.stream
-    stores true as 0xFFFFFFFF. Comparisons only look at true/false, use `.raw`
-    to compare the stored value. Treat instances as immutable.
     """
 
     __slots__ = ("raw",)
@@ -278,6 +274,7 @@ class RwV3d:
     def __iter__(self):
         return iter((self.x, self.y, self.z))
 
+RW_ZERO_3D_VECTOR = RwV3d()
 
 @dataclass(slots=True)
 class RwV4d:
@@ -304,7 +301,6 @@ class RwV4d:
     def __iter__(self):
         return iter((self.x, self.y, self.z, self.w))
 
-
 @dataclass()
 class RWColor32:
     r: int = 0  # u8
@@ -327,6 +323,20 @@ class RWColor32:
         write_u8(f, self.b)
         write_u8(f, self.a)
 
+    @staticmethod
+    def from_int(i: int) -> "RWColor32":
+        b = i.to_bytes(
+                4, "little", signed=True
+            )
+        return RWColor32(
+            b[0] & 0xFF,
+            b[1] & 0xFF,
+            b[2] & 0xFF,
+            b[3] & 0xFF
+        )
+    def to_int(self) -> int:
+        b = bytes((self.r & 0xFF, self.g & 0xFF, self.b & 0xFF, self.a & 0xFF))
+        return int.from_bytes(b, "little", signed=True)
 
 @dataclass()
 class RWSphere:
@@ -650,17 +660,17 @@ class RW_Section_NotImplemented(RW_Section):
 
         print(
             "\033[93m"
-            "======================= Warning =======================\n"
-            "Section parser not implemented. (or mapped)\n"
-            f" Type : {self.header.type:#06x} ({secname})\n"
-            "\n"
-            " Data will be preserved:\n"
-            "   • header -> self.header\n"
-            "   • payload -> self.raw_data\n"
-            "\n"
-            " To add support, create a parser in formats/sections.\n"
-            "(or add existing one to \n       formats/sections/__init__.py - SECTION_REGISTRY)\n"
-            "\033[0m",
+             "======================= Warning =======================\n"
+             "Section parser not implemented. (or mapped)\n"
+             f" Type : {self.header.type:#06x} ({secname})\n"
+             "\n"
+             " Data will be preserved:\n"
+             "   • header -> self.header\n"
+             "   • payload -> self.raw_data\n"
+             "\n"
+             " To add support, create a parser in formats/sections.\n"
+             "(or add existing one to \n       formats/sections/__init__.py - SECTION_REGISTRY)\n"
+             "\033[0m",
         )
 
 
@@ -731,10 +741,10 @@ class RW_StreamFunc_NotImplemented(RW_StreamFunc):
 
         print(
             "\033[93m"
-            "======================= Warning =======================\n"
-            "StrFunc parser not implemented. (or mapped)\n"
-            f" Type : {self.header.type:#06x} ({secname})\n"
-            "\033[0m",
+             "======================= Warning =======================\n"
+             "StrFunc parser not implemented. (or mapped)\n"
+             f" Type : {self.header.type:#06x} ({secname})\n"
+             "\033[0m",
         )
 
     @property

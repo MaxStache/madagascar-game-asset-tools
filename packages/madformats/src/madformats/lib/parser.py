@@ -78,30 +78,30 @@ class Parser:
     def readUint8(self) -> int:
         return self._read(self.endian + "B")
 
-    def readInt8(self):
+    def readInt8(self) -> int:
         return self._read(self.endian + "b")
 
-    def readUint16(self):
+    def readUint16(self) -> int:
         return self._read(self.endian + "H")
 
-    def readInt16(self):
+    def readInt16(self) -> int:
         return self._read(self.endian + "h")
 
-    def readUint32(self):
+    def readUint32(self) -> int:
         return self._read(self.endian + "I")
 
-    def peekUint32(self):
+    def peekUint32(self) -> int:
         if self.offset + 4 > len(self.data):
             raise EOFError("Attempt to read past end of buffer")
         return struct.unpack_from(self.endian + "I", self.data, self.offset)[0]
 
-    def readInt32(self):
+    def readInt32(self) -> int:
         return self._read(self.endian + "i")
 
-    def readUint64(self):
+    def readUint64(self) -> int:
         return self._read(self.endian + "Q")
 
-    def readInt64(self):
+    def readInt64(self) -> int:
         return self._read(self.endian + "q")
 
     # -------------------------
@@ -197,3 +197,7 @@ class Parser:
         b = self.readUint8()
         a = self.readUint8()
         return {"r": r, "g": g, "b": b, "a": a}
+
+    def readPString(self, encoding="latin-1") -> str:
+        n = self.readUint8()
+        return self.readBytes(n).decode(encoding)

@@ -84,6 +84,13 @@ def init(name: str, level: str = "kingofny"):
     (mod_dir / "build.py").write_text(BUILD_PY_TEMPLATE.format(level=level))
     print(f"Created {mod_dir}")
 
+def _read_last_hashes(build_json: Path) -> dict[str, str]:
+    """Map output name to hash from the previous build, empty if there is none."""
+    try:
+        with open(build_json) as f:
+            return {o["name"]: o["sha265"] for o in json.load(f)["output"]}
+    except (FileNotFoundError, json.JSONDecodeError, KeyError, TypeError):
+        return {}
 
 def _build(name: str, verbose: bool = False) -> list[Path]:
     start = time.perf_counter()
@@ -130,7 +137,15 @@ def _build(name: str, verbose: bool = False) -> list[Path]:
             (f"{level_name}.stream", hashlib.sha256(strmBytes).hexdigest()),
         )
 
-    with open(out_dir / "build.json", "w") as f:
+    build_json = out_dir / "build.json"
+    last_hashes = _read_last_hashes(build_json)
+    same = sum(last_hashes.get(n) == digest for n, digest in BUILD_OUTPUTS)
+    if same:
+        print(
+            Fore.LIGHTYELLOW_EX
+            + f"[MOD] {same}/{len(BUILD_OUTPUTS)} levels same as last build",
+        )
+    with open(build_json, "w") as f:
         json.dump(
             {
                 "output": [

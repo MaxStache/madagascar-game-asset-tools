@@ -46,11 +46,11 @@ def patch_savefile():
     confirmed = messagebox.askyesno(
         "WARNING - Irreversible",
         f"This will modify Slot {slot_index + 1} in:\n\n"
-        + f"{filepath}\n\n"
-        + "The existing save slot will be overwritten.\n"
-        + "This operation is IRREVERSIBLE.\n\n"
-        + "Make sure you have a backup of your save file before continuing.\n\n"
-        + "Do you want to continue?",
+         + f"{filepath}\n\n"
+         + "The existing save slot will be overwritten.\n"
+         + "This operation is IRREVERSIBLE.\n\n"
+         + "Make sure you have a backup of your save file before continuing.\n\n"
+         + "Do you want to continue?",
         icon="warning",
     )
 
@@ -87,11 +87,11 @@ def patch_all_slots():
     confirmed = messagebox.askyesno(
         "WARNING - Irreversible",
         "This will modify All Slots in:\n\n"
-        + f"{filepath}\n\n"
-        + "All existing progress will be overwritten.\n"
-        + "This operation is IRREVERSIBLE.\n\n"
-        + "Make sure you have a backup of your save file before continuing.\n\n"
-        + "Do you want to continue?",
+         + f"{filepath}\n\n"
+         + "All existing progress will be overwritten.\n"
+         + "This operation is IRREVERSIBLE.\n\n"
+         + "Make sure you have a backup of your save file before continuing.\n\n"
+         + "Do you want to continue?",
         icon="warning",
     )
 

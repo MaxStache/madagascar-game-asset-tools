@@ -216,10 +216,10 @@ class RWSectionType(Enum):
     rwaID_STREAM_DATA            = MAKECHUNKID(RwVendor.CRITERIONRWA, 0x0F)
 
     # TFB
-    rwID_tfb_AtomicSec1 = MAKECHUNKID(RwVendor.TFB, 0xD4)  # found on atomic world sector - 12B
-    rwID_tfb_AtomicSec2 = MAKECHUNKID(RwVendor.TFB, 0xFE)  # found on atomic world sector - 16B
-    rwID_tfb_World      = MAKECHUNKID(RwVendor.TFB, 0xB0)  # found on world - 16B
-    rwID_tfb_Material   = MAKECHUNKID(RwVendor.TFB, 0xF6)  # found on material (in world) - 33B
+    rwID_tfb_AtomicSec1 = MAKECHUNKID(RwVendor.TFB, 0xD4)  # found on atomic world sector - 12B, constant (RW_TFB_SectorExtD4)
+    rwID_tfb_AtomicSec2 = MAKECHUNKID(RwVendor.TFB, 0xFE)  # found on atomic world sector - sector flags + vertex-animation weights (RW_TFB_SectorExtFE)
+    rwID_tfb_World      = MAKECHUNKID(RwVendor.TFB, 0xB0)  # found on world - vertex animation definitions (RW_TFB_WorldExtB0)
+    rwID_tfb_Material   = MAKECHUNKID(RwVendor.TFB, 0xF6)  # found on material (in world) - blend/alpha/UV anim/curves (RW_TFB_TFBMaterial)
     rwID_tfb_Atomic1    = MAKECHUNKID(RwVendor.TFB, 0xED)  # found on atomic - 12B
     rwID_tfb_Atomic2    = MAKECHUNKID(RwVendor.TFB, 0xFD)  # found on atomic - 28B
     rwID_tfb_Clump      = MAKECHUNKID(RwVendor.TFB, 0xB1)  # found on clump - 8B

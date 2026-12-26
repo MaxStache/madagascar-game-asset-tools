@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO, overload, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import RW_Section, RWHeader, expect_chunk_type_or_raise
+from madformats.lib.rw.chunk import RWHeader, expect_chunk_type_or_raise
+from madformats.lib.rw.section import RW_Section
 from madformats.lib.rwConstants import RWSectionType
 from madformats.lib.writer import write_fixedString, write_u8, write_u16, write_u32
 from madformats.sections.EXTENSION_0003 import RW_Extension

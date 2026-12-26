@@ -6,7 +6,8 @@ from pathlib import Path
 from typing import Any, BinaryIO, Literal, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import RW_StreamFunc, RWHeader, expect_chunk_type_or_raise
+from madformats.lib.rw.chunk import RWHeader, expect_chunk_type_or_raise
+from madformats.lib.rw.streamfunc import RW_StreamFunc
 from madformats.lib.rwConstants import strfunc_func
 from madformats.lib.writer import (
     write_guid,

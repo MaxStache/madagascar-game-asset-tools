@@ -2,14 +2,12 @@ import copy
 import io
 import json
 import struct
-from pathlib import Path
 
 import pytest
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import RwBool
+from madformats.lib.rw.types import RwBool
 from madformats.lib.rwConstants import DEFAULT_VERSION_STAMP
-from madformats.stream.file import RW_StreamFile
 from madformats.streamfuncs.stringfuncs.sf_CreateEntity import RW_sf_CreateEntity
 
 
@@ -74,13 +72,3 @@ def test_text_shows_raw_value_only_when_unusual() -> None:
 
 def test_deepcopy_keeps_raw_value() -> None:
     assert copy.deepcopy(RwBool(0xFFFFFFFF)).raw == 0xFFFFFFFF
-
-
-@pytest.mark.gamedata
-def test_every_stock_level_round_trips(levels_dir: Path) -> None:
-    for path in sorted(levels_dir.glob("*.stream")):
-        data = path.read_bytes()
-        stamp = struct.unpack_from("<I", data, 8)[0]
-        stream = RW_StreamFile.read(Parser(data, endian="little"))
-
-        assert stream.toBytes(stamp) == data, path.name

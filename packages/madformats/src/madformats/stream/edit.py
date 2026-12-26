@@ -2,7 +2,7 @@ import sys
 
 from colorama import Fore, init
 
-from madformats.lib.rw_basics import RW_StreamFunc
+from madformats.lib.rw.streamfunc import RW_StreamFunc
 from madformats.stream.query import StreamQueryMixin
 from madformats.stream.verify import STREAM_VERIFY_STAGES, StreamVerifyError
 

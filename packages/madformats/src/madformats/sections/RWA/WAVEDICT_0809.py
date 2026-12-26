@@ -6,7 +6,8 @@ from pathlib import Path
 from typing import override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import RW_Section, RWHeader, expect_chunk_type_or_raise
+from madformats.lib.rw.chunk import RWHeader, expect_chunk_type_or_raise
+from madformats.lib.rw.section import RW_Section
 from madformats.lib.rwConstants import RWSectionType
 from madformats.sections.RWA.WAVE_0802 import RWA_Wave
 from madformats.sections.RWA.WAVEDICT_DICT_080A import RW_WaveDict_Dict

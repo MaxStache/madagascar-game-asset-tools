@@ -1,8 +1,8 @@
 try:
-    from madformats.lib.rw_basics import RW_Section, RW_Section_NotImplemented
+    from madformats.lib.rw.section import RW_Section, RW_Section_NotImplemented
     from madformats.lib.rwConstants import RWSectionType
 except ImportError:
-    from madformats.lib.rw_basics import RW_Section, RW_Section_NotImplemented
+    from madformats.lib.rw.section import RW_Section, RW_Section_NotImplemented
     from madformats.lib.rwConstants import RWSectionType
 
 from madformats.sections.ANIMANIMATION_001B import RW_AnimAnimation

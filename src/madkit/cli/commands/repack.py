@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from typing import cast
 
-from madformats.lib.rw_basics import RW_StreamFunc_NotImplemented
+from madformats.lib.rw.streamfunc import RW_StreamFunc_NotImplemented
 from madformats.lib.rwConstants import strfunc_func
 from madformats.stream import RW_StreamFile
 from madformats.streamfuncs import STRFUNC_REGISTRY

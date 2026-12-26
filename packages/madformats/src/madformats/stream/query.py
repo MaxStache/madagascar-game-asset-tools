@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Iterator
 from typing import TypeVar
 
-from madformats.lib.rw_basics import RW_StreamFunc
+from madformats.lib.rw.streamfunc import RW_StreamFunc
 from madformats.streamfuncs.stringfuncs.sf_CreateEntity import RW_sf_CreateEntity
 from madformats.streamfuncs.stringfuncs.sf_LoadEmbeddedAsset import (
     RW_sf_LoadEmbeddedAsset,

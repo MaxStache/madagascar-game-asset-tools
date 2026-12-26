@@ -90,3 +90,6 @@ def write_guid(f: BinaryIO, guid: uuid.UUID):
 
         guid = uuid.UUID(guid)
     f.write(guid.bytes_le)
+
+def write_bytes(f: BinaryIO, b: bytes):
+    f.write(b)

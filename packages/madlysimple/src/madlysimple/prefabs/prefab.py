@@ -4,7 +4,7 @@ from typing import cast
 from colorama import Fore, init
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import RW_StreamFunc
+from madformats.lib.rw.streamfunc import RW_StreamFunc
 from madformats.stream import RW_StreamFile
 from madformats.streamfuncs.stringfuncs.sf_CreateEntity import RW_sf_CreateEntity
 from madformats.streamfuncs.stringfuncs.sf_LoadEmbeddedAsset import (

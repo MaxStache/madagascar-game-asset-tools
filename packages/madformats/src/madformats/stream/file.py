@@ -10,7 +10,8 @@ from typing import BinaryIO
 from colorama import Fore, init
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import RW_StreamFunc, RWHeader
+from madformats.lib.rw.chunk import RWHeader
+from madformats.lib.rw.streamfunc import RW_StreamFunc
 from madformats.lib.rwConstants import DEFAULT_VERSION_STAMP
 from madformats.stream.edit import StreamEditMixin
 from madformats.stream.log import StreamLogMixin

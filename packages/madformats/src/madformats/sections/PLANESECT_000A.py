@@ -3,12 +3,9 @@ from dataclasses import dataclass, field
 from typing import BinaryIO, Union, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import (
-    RW_Axis_Type,
-    RW_Section,
-    RWHeader,
-    expect_chunk_type_or_raise,
-)
+from madformats.lib.rw.chunk import RWHeader, expect_chunk_type_or_raise
+from madformats.lib.rw.math import RW_Axis_Type
+from madformats.lib.rw.section import RW_Section
 from madformats.lib.rwConstants import RWSectionType
 from madformats.lib.writer import write_f32, write_u32
 from madformats.sections.ATOMICSECT_0009 import RW_AtomicSector

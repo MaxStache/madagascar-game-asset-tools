@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, TextIO, cast
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import RW_StreamFunc, RwMatrix
+from madformats.lib.rw.math import RwMatrix
+from madformats.lib.rw.streamfunc import RW_StreamFunc
 from madformats.lib.rwConstants import DEFAULT_VERSION_STAMP
 from madformats.streamfuncs.stringfuncs.sf_CreateEntity import (
     RW_sf_CreateEntity,

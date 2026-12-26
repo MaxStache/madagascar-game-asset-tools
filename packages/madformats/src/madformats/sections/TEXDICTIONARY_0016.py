@@ -6,12 +6,12 @@ from pathlib import Path
 from typing import BinaryIO, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import (
-    RW_Section,
+from madformats.lib.rw.chunk import (
     RWHeader,
     expect_chunk_type_or_raise,
     library_id_unpack,
 )
+from madformats.lib.rw.section import RW_Section
 from madformats.lib.rwConstants import RWSectionType
 from madformats.lib.writer import write_u16, write_u32
 from madformats.sections.EXTENSION_0003 import RW_Extension

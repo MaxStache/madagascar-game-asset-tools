@@ -8,7 +8,7 @@ Read and write the game's two flavours of ``.rws`` audio file:
 from pathlib import Path
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw_basics import RWHeader
+from madformats.lib.rw.chunk import RWHeader
 from madformats.lib.rwConstants import DEFAULT_VERSION_STAMP, RWSectionType
 from madformats.sections import RW_WaveDict, RWA_Stream
 
@@ -45,8 +45,8 @@ def loads_rws(data: bytes) -> RWS_File:
 
     raise ValueError(
         f"Not an audio .rws: top chunk is 0x{top.type:03X} ({found}), expected "
-        f"0x{RWSectionType.rwaID_WAVEDICT.value:03X} (wave dictionary) or "
-        f"0x{RWSectionType.rwaID_STREAM.value:03X} (audio stream).",
+        + f"0x{RWSectionType.rwaID_WAVEDICT.value:03X} (wave dictionary) or "
+        + f"0x{RWSectionType.rwaID_STREAM.value:03X} (audio stream).",
     )
 
 

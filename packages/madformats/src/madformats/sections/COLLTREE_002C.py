@@ -320,7 +320,7 @@ class _CollTreeBuilder:
         else:
             raise ValueError(
                 f"rpCOLLTREE_MAXDEPTH reached with {cnt} triangles remaining "
-                f"(max {rpCOLLSECTOR_CONTENTS_MAXCOUNT} per leaf)",
+                + f"(max {rpCOLLSECTOR_CONTENTS_MAXCOUNT} per leaf)",
             )
 
         left_sup = list(sup)
@@ -336,6 +336,212 @@ class _CollTreeBuilder:
             self.generate(off, n_l, inf, left_sup, depth + 1),  # type: ignore
             self.generate(off + n_l, n_r, right_inf, sup, depth + 1),  # type: ignore
         )
+
+class _CollTreeBuilderFast(_CollTreeBuilder):
+    """
+    DISCLAMER! COMPLETELEY VIBE CODED, sorrryyyy ): 
+    
+    Same output as _CollTreeBuilder, but much faster.
+    Only the lowest and highest coordinate of a triangle matter for a plane, so
+    those are kept per axis. Nodes with at least ``NUMPY_MIN_POLYS`` triangles
+    test all candidate planes of an axis in one numpy operation; smaller ones,
+    where numpy's per-call overhead loses, use plain Python. Results are
+    identical either way: all arithmetic is float64 and every sort is stable.
+    """
+    __slots__ = ("coords", "depths", "hi", "lo", "np_coords", "np_hi", "np_lo", "np_tris")
+    NUMPY_MIN_POLYS = 24
+    def __init__(
+        self,
+        verts: Sequence[tuple[float, float, float]],
+        tris: Sequence[tuple[int, int, int]],
+    ) -> None:
+        import numpy as np
+        super().__init__(verts, tris)
+        self.np_tris = np.asarray(tris, dtype=np.int64).reshape(-1, 3)
+        self.np_coords = np.asarray(verts, dtype=np.float64).reshape(-1, 3).T.copy()
+        corners = self.np_coords[:, self.np_tris]  # (axis, triangle, corner)
+        self.np_lo, self.np_hi = corners.min(axis=2), corners.max(axis=2)
+        self.coords: list[list[float]] = self.np_coords.tolist()
+        self.lo: list[list[float]] = self.np_lo.tolist()
+        self.hi: list[list[float]] = self.np_hi.tolist()
+        # _average_tree_depth(n) for every possible n (0 is never used)
+        self.depths = np.array([0.0] + [_average_tree_depth(n) for n in range(1, len(tris) + 1)])
+
+    @override
+    def _sort_vertices(self, off: int, cnt: int) -> list[int]:
+        if cnt < self.NUMPY_MIN_POLYS:
+            return super()._sort_vertices(off, cnt)
+        import numpy as np
+        return np.unique(self.np_tris[self.polys[off : off + cnt]]).tolist()
+    
+    @override
+    def _set_clip_codes(self, sortv: Sequence[int], axis: int, value: float) -> None:
+        pass  # _clip_stats works from the triangle bounds instead
+
+    @override
+    def _clip_stats(
+        self,
+        off: int,
+        cnt: int,
+        axis: int,
+        value: float,
+    ) -> tuple[int, int, float, float, list[int]]:
+        lo, hi = self.lo[axis], self.hi[axis]
+        overlap_left = overlap_right = 0.0
+        sides: list[int] = []
+        for p in self.polys[off : off + cnt]:
+            a, b = lo[p], hi[p]
+            if a >= value:  # entirely right, or fully coplanar
+                sides.append(2)
+            elif b <= value:
+                sides.append(1)
+            else:
+                dist_left, dist_right = value - a, b - value
+                if dist_right > dist_left:
+                    sides.append(2)
+                    overlap_right = max(overlap_right, dist_left)
+                else:
+                    sides.append(1)
+                    overlap_left = max(overlap_left, dist_right)
+        n_left = sides.count(1)
+        return n_left, cnt - n_left, value + overlap_left, value - overlap_right, sides
+    
+    @override
+    def _find_dividing_plane(
+        self,
+        sortv: list[int],
+        off: int,
+        cnt: int,
+        inf: Sequence[float],
+        sup: Sequence[float],
+    ) -> tuple[int, float] | None:
+        if cnt < self.NUMPY_MIN_POLYS:
+            return self._find_plane_small(sortv, off, cnt, inf, sup)
+        import numpy as np
+        vsize = [sup[a] - inf[a] for a in range(3)]
+        max_size = max(vsize)
+        idx = np.array(self.polys[off : off + cnt])
+        n = len(sortv)
+        lo_q, mid, hi_q = n >> 2, n >> 1, (n >> 1) + (n >> 2)
+        best: tuple[int, float] | None = None
+        best_score = float("inf")
+        for axis in range(3):
+            if vsize[axis] <= 0.0:
+                continue
+            ordered = np.sort(self.np_coords[axis][sortv])
+            iqr = float(ordered[hi_q]) - float(ordered[lo_q])
+            if iqr < _RANGEEPS * max_size:
+                values = ordered[mid : mid + 1]  # degenerate spread: only the median
+                quant = 0.0
+            else:
+                values = ordered[lo_q : hi_q + 1]
+                values = values[np.argsort(np.abs(ordered[mid] - values), kind="stable")]
+                quant = _MAXCLOSESTCHECK / iqr
+            # one candidate for each run of equal quantised values
+            steps = np.trunc(values * quant)
+            keep = np.empty(len(steps), dtype=bool)
+            keep[0] = steps[0] != -1
+            keep[1:] = steps[1:] != steps[:-1]
+            values = values[keep][:_MAXCLOSESTCHECK]
+            if not len(values):
+                continue
+            v = values[:, None]
+            dist_left = v - self.np_lo[axis][idx]  # (candidate, triangle)
+            dist_right = self.np_hi[axis][idx] - v
+            left = (dist_left > 0.0) & (dist_right <= dist_left)
+            n_l = np.count_nonzero(left, axis=1)
+            n_r = cnt - n_l
+            # how far triangles reach over the plane; those on one side reach <= 0
+            l_val = values + np.where(left, dist_right, 0.0).max(axis=1, initial=0.0)
+            r_val = values - np.where(left, 0.0, dist_left).max(axis=1, initial=0.0)
+            score = (
+                (
+                    (l_val - inf[axis]) * self.depths[n_l]
+                    + (sup[axis] - r_val) * self.depths[n_r]
+                )
+                / vsize[axis]
+                * _fuzzy_extent_score(vsize[axis], max_size)
+            )
+            score[(n_l == 0) | (n_r == 0)] = np.inf
+            k = int(score.argmin())  # the first of equal scores
+            if score[k] < best_score:
+                best_score = float(score[k])
+                best = (axis, float(values[k]))
+        return best
+    
+    def _find_plane_small(
+        self,
+        sortv: list[int],
+        off: int,
+        cnt: int,
+        inf: Sequence[float],
+        sup: Sequence[float],
+    ) -> tuple[int, float] | None:
+        vsize = [sup[a] - inf[a] for a in range(3)]
+        max_size = max(vsize)
+        polys = self.polys[off : off + cnt]
+        n = len(sortv)
+        lo_q, mid, hi_q = n >> 2, n >> 1, (n >> 1) + (n >> 2)
+        best: tuple[int, float] | None = None
+        best_score = float("inf")
+        for axis in range(3):
+            size = vsize[axis]
+            if size <= 0.0:
+                continue
+            coords = self.coords[axis]
+            ordered = sorted([coords[vi] for vi in sortv])
+            median = ordered[mid]
+            iqr = ordered[hi_q] - ordered[lo_q]
+            if iqr < _RANGEEPS * max_size:
+                values = [median]
+                quant = 0.0
+            else:
+                values = ordered[lo_q : hi_q + 1]
+                values.sort(key=lambda c: abs(median - c))
+                quant = _MAXCLOSESTCHECK / iqr
+            extent_score = _fuzzy_extent_score(size, max_size)
+            lo, hi = self.lo[axis], self.hi[axis]
+            bounds = [(lo[p], hi[p]) for p in polys]
+            low, high = inf[axis], sup[axis]
+            last_quant = -1
+            uniq = _MAXCLOSESTCHECK
+            for value in values:
+                quant_value = int(value * quant)
+                if quant_value == last_quant:
+                    continue
+                last_quant = quant_value
+                n_l = 0
+                overlap_left = overlap_right = 0.0
+                for a, b in bounds:
+                    if a >= value:
+                        continue
+                    if b <= value:
+                        n_l += 1
+                        continue
+                    dist_left, dist_right = value - a, b - value
+                    if dist_right > dist_left:
+                        overlap_right = max(overlap_right, dist_left)
+                    else:
+                        n_l += 1
+                        overlap_left = max(overlap_left, dist_right)
+                if 0 < n_l < cnt:
+                    score = (
+                        (
+                            (value + overlap_left - low) * _DEPTHS[n_l]
+                            + (high - (value - overlap_right)) * _DEPTHS[cnt - n_l]
+                        )
+                        / size
+                        * extent_score
+                    )
+                    if score < best_score:
+                        best_score = score
+                        best = (axis, value)
+                uniq -= 1
+                if not uniq:
+                    break
+        return best
+# _average_tree_depth(n) of the small nodes
+_DEPTHS = [0.0] + [_average_tree_depth(n) for n in range(1, _CollTreeBuilderFast.NUMPY_MIN_POLYS)]
 
 
 def _flatten(root: tuple) -> list[RpCollSplit]:  # type: ignore
@@ -411,6 +617,7 @@ class RW_CollTreeStruct(RW_Section):
         vertices: Sequence[RwV3d],
         triangles: Sequence[RW_Triangle],
         sort_triangles: bool = True,
+        fast: bool = True,
     ) -> "RW_CollTreeStruct":
         """Generate a collision tree from a triangle list.
 
@@ -437,7 +644,7 @@ class RW_CollTreeStruct(RW_Section):
         inf = [min(v[a] for v in verts) for a in range(3)]
         sup = [max(v[a] for v in verts) for a in range(3)]
 
-        builder = _CollTreeBuilder(verts, tris)
+        builder = (_CollTreeBuilderFast if fast else _CollTreeBuilder)(verts, tris)
         root = builder.generate(0, len(tris), inf, sup, 0)  # type: ignore
         splits = _flatten(root)
 
@@ -506,7 +713,7 @@ class RW_CollTreeStruct(RW_Section):
         if self.flags.rpCOLLTREE_USEMAP and len(self.map) != self.numEntries:
             raise ValueError(
                 f"rpCOLLTREE_USEMAP set but map has {len(self.map)} entries, "
-                f"expected {self.numEntries}",
+                + f"expected {self.numEntries}",
             )
 
         buf = io.BytesIO()

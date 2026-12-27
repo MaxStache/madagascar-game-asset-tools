@@ -6,8 +6,8 @@ import struct
 import pytest
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.types import RwBool
-from madformats.lib.rwConstants import DEFAULT_VERSION_STAMP
+from madformats.rw import DEFAULT_VERSION_STAMP
+from madformats.rw.types import RwBool
 from madformats.streamfuncs.stringfuncs.sf_CreateEntity import RW_sf_CreateEntity
 
 

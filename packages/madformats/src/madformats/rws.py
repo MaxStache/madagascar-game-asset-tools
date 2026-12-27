@@ -8,8 +8,8 @@ Read and write the game's two flavours of ``.rws`` audio file:
 from pathlib import Path
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.chunk import RWHeader
-from madformats.lib.rwConstants import DEFAULT_VERSION_STAMP, RWSectionType
+from madformats.rw import DEFAULT_VERSION_STAMP, RWSectionType
+from madformats.rw.chunk import RWHeader
 from madformats.sections import RW_WaveDict, RWA_Stream
 
 RWS_File = RW_WaveDict | RWA_Stream

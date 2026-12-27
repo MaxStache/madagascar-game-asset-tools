@@ -1,5 +1,5 @@
-from madformats.lib.rw.streamfunc import RW_StreamFunc, RW_StreamFunc_NotImplemented
-from madformats.lib.rwConstants import strfunc_func
+from madformats.rw import strfunc_func
+from madformats.rw.streamfunc import RW_StreamFunc, RW_StreamFunc_NotImplemented
 from madformats.streamfuncs.stringfuncs.sf_CreateEntity import RW_sf_CreateEntity
 from madformats.streamfuncs.stringfuncs.sf_EnableDirectorsCamera import (
     RW_sf_EnableDirectorsCamera,

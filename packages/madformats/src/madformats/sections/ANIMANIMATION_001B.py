@@ -4,11 +4,11 @@ from enum import IntEnum
 from typing import BinaryIO, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.chunk import RWHeader, expect_chunk_type_or_raise
-from madformats.lib.rw.math import RwV3d
-from madformats.lib.rw.section import RW_Section
-from madformats.lib.rwConstants import RWSectionType
 from madformats.lib.writer import write_f16, write_f32, write_u32
+from madformats.rw import RWSectionType
+from madformats.rw.chunk import RWHeader, expect_chunk_type_or_raise
+from madformats.rw.math import RwV3d
+from madformats.rw.section import RW_Section
 
 KEYFRAME_PARENT_NONE_OFFSET = 0xFF30C9D8
 

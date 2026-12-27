@@ -3,10 +3,10 @@ from dataclasses import dataclass, field
 from typing import BinaryIO, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.chunk import RWHeader, expect_chunk_type_or_raise
-from madformats.lib.rw.section import RW_Section
-from madformats.lib.rwConstants import RWSectionType
 from madformats.lib.writer import write_s32, write_u32
+from madformats.rw import RWSectionType
+from madformats.rw.chunk import RWHeader, expect_chunk_type_or_raise
+from madformats.rw.section import RW_Section
 from madformats.sections.MATERIAL_0007 import RW_Material
 
 

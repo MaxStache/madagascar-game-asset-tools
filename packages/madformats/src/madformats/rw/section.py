@@ -2,8 +2,8 @@ from dataclasses import dataclass, field
 from typing import BinaryIO, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.chunk import RWHeader
-from madformats.lib.rwConstants import RWSectionType
+from madformats.rw.chunk import RWHeader
+from madformats.rw.constants import RWSectionType
 
 
 @dataclass

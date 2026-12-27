@@ -2,8 +2,8 @@ from dataclasses import dataclass, field
 from typing import BinaryIO
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.math import RwV3d, RW_Matrix3x3
 from madformats.lib.writer import write_s32, write_u32
+from madformats.rw.math import RW_Matrix3x3, RwV3d
 
 
 @dataclass

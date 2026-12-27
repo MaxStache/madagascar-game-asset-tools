@@ -3,15 +3,15 @@ from dataclasses import dataclass, field
 from typing import cast, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.chunk import (
+from madformats.lib.writer import write_f32, write_u8, write_u32
+from madformats.rw import RWSectionType
+from madformats.rw.chunk import (
     RWHeader,
     expect_chunk_type_or_raise,
     library_id_unpack,
 )
-from madformats.lib.rw.math import RwMatrix
-from madformats.lib.rw.section import RW_Section
-from madformats.lib.rwConstants import RWSectionType
-from madformats.lib.writer import write_f32, write_u8, write_u32
+from madformats.rw.math import RwMatrix
+from madformats.rw.section import RW_Section
 from madformats.sections.GEOMETRY_000F import RW_Geometry
 
 

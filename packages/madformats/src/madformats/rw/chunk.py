@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Any, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rwConstants import DEFAULT_VERSION_STAMP
+from madformats.rw.constants import DEFAULT_VERSION_STAMP
 
 
 def library_id_unpack(libid: int) -> tuple[int, int]:

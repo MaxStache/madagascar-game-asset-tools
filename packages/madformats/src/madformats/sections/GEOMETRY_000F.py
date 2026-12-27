@@ -3,17 +3,17 @@ from dataclasses import dataclass, field
 from typing import override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.chunk import (
+from madformats.lib.writer import write_f32, write_u16, write_u32
+from madformats.rw import RWSectionType
+from madformats.rw.chunk import (
     RWHeader,
     expect_chunk_type_or_raise,
     library_id_unpack,
 )
-from madformats.lib.rw.geometry import RW_GeometryTriangle
-from madformats.lib.rw.math import RWSphere, RwV3d
-from madformats.lib.rw.section import RW_Section
-from madformats.lib.rw.types import RW_UV, RWColor32
-from madformats.lib.rwConstants import RWSectionType
-from madformats.lib.writer import write_f32, write_u16, write_u32
+from madformats.rw.geometry import RW_GeometryTriangle
+from madformats.rw.math import RWSphere, RwV3d
+from madformats.rw.section import RW_Section
+from madformats.rw.types import RW_UV, RWColor32
 from madformats.sections.EXTENSION_0003 import RW_Extension
 from madformats.sections.MATLIST_0008 import RW_MaterialList
 

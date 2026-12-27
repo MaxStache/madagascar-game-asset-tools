@@ -4,16 +4,16 @@ from dataclasses import dataclass, field
 from typing import BinaryIO, override
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.chunk import (
+from madformats.lib.writer import write_u32
+from madformats.rw import RWSectionType
+from madformats.rw.chunk import (
     RWHeader,
     expect_chunk_type_or_raise,
     library_id_unpack,
 )
-from madformats.lib.rw.geometry import RW_Triangle
-from madformats.lib.rw.math import RwV3d
-from madformats.lib.rw.section import RW_Section
-from madformats.lib.rwConstants import RWSectionType
-from madformats.lib.writer import write_u32
+from madformats.rw.geometry import RW_Triangle
+from madformats.rw.math import RwV3d
+from madformats.rw.section import RW_Section
 from madformats.sections.COLLTREE_002C import RW_CollTree
 
 

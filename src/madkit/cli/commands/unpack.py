@@ -4,7 +4,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, cast
 
-from madformats.lib.rwConstants import strfunc_func
+from madformats.rw import strfunc_func
 from madformats.stream import load_stream
 from madformats.streamfuncs.stringfuncs.sf_LoadEmbeddedAsset import (
     RW_sf_LoadEmbeddedAsset,

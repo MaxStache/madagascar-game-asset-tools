@@ -12,10 +12,10 @@ from colorama import Fore
 from colorama import init as colorama_init
 
 from madformats.lib.parser import Parser
-from madformats.lib.rw.math import RwMatrix
-from madformats.lib.rw.streamfunc import RW_StreamFunc
-from madformats.lib.rwConstants import DEFAULT_VERSION_STAMP
 from madformats.mod import collect
+from madformats.rw import DEFAULT_VERSION_STAMP
+from madformats.rw.math import RwMatrix
+from madformats.rw.streamfunc import RW_StreamFunc
 from madformats.stream import RW_StreamFile, load_stream
 from madformats.streamfuncs.stringfuncs.sf_CreateEntity import (
     RW_sf_CreateEntity,

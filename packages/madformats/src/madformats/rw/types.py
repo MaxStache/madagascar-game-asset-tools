@@ -65,8 +65,8 @@ class RwBool:
         return cls(value)
 
     @classmethod
-    def read(cls, data: bytes, offset: int = 0, big_endian: bool = False) -> "RwBool":
-        return cls(struct.unpack_from(">I" if big_endian else "<I", data, offset)[0])
+    def read(cls, parser: Parser) -> "RwBool":
+        return cls(parser.readInt32())
 
     def write(self, big_endian: bool = False) -> bytes:
         return struct.pack(">I" if big_endian else "<I", self.raw)

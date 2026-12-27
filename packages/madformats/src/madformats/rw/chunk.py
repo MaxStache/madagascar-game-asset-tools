@@ -57,12 +57,11 @@ class RWHeader:
 
     @staticmethod
     def read(parser: Parser) -> "RWHeader":
-        read_header = parser.readRWChunkHeader()
         # print(f"Read RWHeader: type=0x{read_header['id']:X}, size={read_header['size']}, version=0x{read_header['version']:X}")
         return RWHeader(
-            type=read_header["id"],
-            size=read_header["size"],
-            library_id_stamp=read_header["version"],
+            type=parser.readUint32(),
+            size=parser.readUint32(),
+            library_id_stamp=parser.readUint32(),
         )
 
     @staticmethod
@@ -75,12 +74,11 @@ class RWHeader:
 
     @staticmethod
     def peek(parser: Parser) -> "RWHeader":
-        read_header = parser.peekRWChunkHeader()
-        return RWHeader(
-            type=read_header["id"],
-            size=read_header["size"],
-            library_id_stamp=read_header["version"],
-        )
+        offset = parser.tell()
+        try:
+            return RWHeader.read(parser)
+        finally:
+            parser.seek(offset)
 
     @property
     def version(self) -> int:

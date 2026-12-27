@@ -108,7 +108,7 @@ class RW_Clump(RW_Section):
             )
 
         for _ in range(clump.struct.numCameras):
-            parser.readRWChunkHeader()  # skip
+            RWHeader.read(parser) # skip
             clump.camera_frame_indices.append(parser.readUint32())
             clump.cameras.append(RW_Camera.read(parser))
 

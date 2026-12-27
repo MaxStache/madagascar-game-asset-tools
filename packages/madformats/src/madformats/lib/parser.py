@@ -1,7 +1,7 @@
 import struct
 import uuid
 from typing import Any
-
+from madformats.rw.types import RwBool
 
 class Parser:
     def __init__(self, data: bytes, endian: str = "little"):
@@ -28,18 +28,11 @@ class Parser:
         self.offset += size
         return value
 
-    def _readTuple(self, fmt: str) -> tuple[Any, ...]:
-        size = struct.calcsize(fmt)
-        if self.offset + size > len(self.data):
-            raise EOFError("Attempt to read past end of buffer")
-
-        value = struct.unpack_from(fmt, self.data, self.offset)
-        self.offset += size
-        return value
+    def _readInEndian(self, fmt: str) -> Any:
+        return self._read(self.endian + fmt)
 
     def read(self, size: int) -> bytes:
-        """Equivalent to RwStreamRead(stream, buffer, size)
-        Returns bytes read (may be shorter only at EOF).
+        """Read size bytes or until EOF if size overshoots
         """
         if self.offset + size > len(self.data):
             return b""
@@ -151,8 +144,7 @@ class Parser:
         return s
 
     def readString(self, length: int, encoding="latin-1") -> str:
-        b = self.readBytes(length)
-        return b.decode(encoding)
+        return self.readBytes(length).decode(encoding)
 
     def readLengthPrefixedString(self, encoding="latin-1", removePadding=False) -> str:
         """u32 length prefix\n
@@ -177,26 +169,8 @@ class Parser:
     def readBool(self):
         return bool(self.readUint32())
 
-    def readRWChunkHeader(self):
-        return {
-            "id": self.readUint32(),
-            "size": self.readUint32(),
-            "version": self.readUint32(),
-        }
-
-    def peekRWChunkHeader(self):
-        return {
-            "id": self.peekUint32(),
-            "size": self.peekUint32(),
-            "version": self.peekUint32(),
-        }
-
-    def readColor32(self) -> dict[str, int]:
-        r = self.readUint8()
-        g = self.readUint8()
-        b = self.readUint8()
-        a = self.readUint8()
-        return {"r": r, "g": g, "b": b, "a": a}
+    def readRWBool(self):
+        return RwBool.read(self)
 
     def readPString(self, encoding="latin-1") -> str:
         n = self.readUint8()

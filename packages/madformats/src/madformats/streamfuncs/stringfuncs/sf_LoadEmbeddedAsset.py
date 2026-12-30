@@ -14,7 +14,10 @@ from madformats.lib.writer import (
 from madformats.rw import strfunc_func
 from madformats.rw.chunk import RWHeader, expect_chunk_type_or_raise
 from madformats.rw.streamfunc import RW_StreamFunc
+from madformats.txd import RW_TextureDictionary
 
+from contextlib import contextmanager
+from collections.abc import Generator
 
 @dataclass
 class RW_sf_LoadEmbeddedAsset(RW_StreamFunc):
@@ -177,4 +180,23 @@ class RW_sf_LoadEmbeddedAsset(RW_StreamFunc):
 
     def asParser(self, endian: Literal["little", "big"] = "little") -> Parser:
         """Creates a parser from data in embedded asset"""
+
         return Parser(self.data, endian=endian)
+
+    def requireType(self, _type: str):
+        if not self.type == _type:
+            raise ValueError(f"Expected asset to be an {_type}, but its actual type is {self.type}")
+
+    @contextmanager
+    def asTxd(self, stamp: int | None = None) -> Generator[RW_TextureDictionary]:
+        self.requireType("rwID_TEXDICTIONARY")
+
+        txd = RW_TextureDictionary.read(self.asParser())
+        yield txd
+
+        # Save the changed txd
+        if stamp is None:
+            stamp = txd.header.version
+
+        self.data = txd.writeBytes(stamp)
+        self.dataSize = len(self.data)

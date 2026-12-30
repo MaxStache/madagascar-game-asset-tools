@@ -148,6 +148,11 @@ class RW_TextureDictionary(RW_Section):
         f.write(rw_header.pack())
         f.write(buf.getvalue())
 
+    def writeBytes(self, stamp: int, parent: RW_Section | None = None) -> bytes:
+        buf = io.BytesIO()
+        self.write(buf, stamp, parent)
+        return buf.getvalue()
+
     def export_all(
         self,
         output_dir: str | Path,

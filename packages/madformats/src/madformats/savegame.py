@@ -21,6 +21,7 @@ __all__ = [
     "bit_runs",
     "bit_set",
     "build_catalog",
+    "build_catalog_order",
     "entry_id",
     "payload_checksum",
     "read_declarations",
@@ -39,9 +40,6 @@ CHECKSUM_SEED = 0x55555555
 INT_TAG = 0x80000000
 INT_MAX = 0x7FFFFFFF
 
-#: ``FUN_00419910`` masks the tag with 0xFFFFFF7F and switches 0..7; bit 7 means
-#: the global is a *set* of that type.  Only a plain type-0 single value ends up
-#: in a save, i.e. tag == 0 exactly.
 TYPE_NAMES = {
     0: "value",
     1: "behavior",
@@ -53,14 +51,8 @@ TYPE_NAMES = {
     7: "sprite",
 }
 
-#: Id suffix used by objects a ``LevelHub`` attribute-1 record declares: they are
-#: built through the ``user`` factory carrying the ``value`` class token, so
-#: ``FUN_00432af0`` emits both.
 LEVELHUB_ID_TYPE = "user::value"
 
-#: Globals the engine creates itself, above the ``DAT_00621F38`` watermark and so
-#: inside the saved range, but declared nowhere in a stream file.  Listed in the
-#: order a real save stores them; the walk does not depend on that order.
 ENGINE_GLOBALS: tuple[tuple[str, str], ...] = (
     ("effects volume", "value"),
     ("music volume", "value"),
@@ -223,12 +215,26 @@ def saved_declarations(stream_path: str | Path) -> list[Declaration]:
     return [d for d in read_declarations(stream_path) if d.is_saved]
 
 
+def build_catalog_order(stream_path: str | Path) -> list[tuple[int, str]]:
+    """Every id that can appear in a payload, in the order it is written.
+
+    The engine registers the globals it owns first, then every ``LevelHub``
+    attribute-1 declaration in declaration order, and serializes them in that
+    same order.  Verified against a game-written slot: this reproduces its 70
+    ids exactly, which is what lets :meth:`SaveFile.initialize_slot` build a
+    payload the game accepts from nothing but the stream file.
+    """
+    order = [(entry_id(n, t), n) for n, t in ENGINE_GLOBALS]
+    order += [
+        (entry_id(d.name, LEVELHUB_ID_TYPE), d.name)
+        for d in saved_declarations(stream_path)
+    ]
+    return order
+
+
 def build_catalog(stream_path: str | Path) -> dict[int, str]:
     """Map every id that can appear in a payload back to its name."""
-    catalog = {entry_id(n, t): n for n, t in ENGINE_GLOBALS}
-    for d in saved_declarations(stream_path):
-        catalog[entry_id(d.name, LEVELHUB_ID_TYPE)] = d.name
-    return catalog
+    return dict(build_catalog_order(stream_path))
 
 
 # ---------------------------------------------------------------------------
@@ -466,6 +472,9 @@ class SaveFile:
     slots: list[Slot] = field(default_factory=list)
     payload_size: int = 0
     catalog: dict[int, str] = field(default_factory=dict)
+    #: Every id in the order the engine writes it; needed to build a payload for
+    #: a slot the game has never written.  See :func:`build_catalog_order`.
+    catalog_order: list[tuple[int, str]] = field(default_factory=list)
 
     def __getitem__(self, i: int) -> Slot:
         return self.slots[i]
@@ -482,7 +491,59 @@ class SaveFile:
         """
         Path(path).write_bytes(self.pack())
 
+    def initialize_slot(
+        self,
+        slot: int,
+        *,
+        stream_name: str = "map.stream",
+        language_id: int = 0,
+    ) -> None:
+        """Give an unused slot a full, game-shaped payload.
+
+        An unused slot is all zeroes - no version, no entries, no stream name -
+        so there is nothing for :meth:`Slot.set` to assign to.  This writes every
+        global the engine expects, in the order it writes them, which is what the
+        loader walks.  Every value starts at 0 except the few a slot the game
+        wrote itself never has at 0: lives and health containers, which would
+        otherwise leave the player dead on arrival.
+
+        A slot that already has entries is left alone.
+        """
+        target = self.slots[slot]
+        if target.entries:
+            return
+        if not self.catalog_order:
+            raise SaveError(
+                "no ordered catalogue; read the save with read_save() so the "
+                "declarations from global.stream are available",
+            )
+
+        entries: list[Entry] = []
+        for ident, name in self.catalog_order:
+            if name == "Global Placement Removed":
+                entries.append(
+                    Entry(id=ident, name=name, blob=bytes(GLOBAL_PLACEMENT_SAVED_BYTES)),
+                )
+            elif name == "Game Running Time":
+                entries.append(Entry(id=ident, name=name, raw=0))  # float 0.0
+            else:
+                entries.append(Entry(id=ident, name=name, raw=INT_TAG))
+
+        target.entries = entries
+        target.version = SAVE_VERSION
+        target.language_id = language_id
+        target.payload_size_field = self.payload_size
+        target.stream_name = stream_name
+        target.payload_ptr = 0
+
+        # Defaults a real save always carries; 0 lives is not a playable slot.
+        target.set("ZoosterLives", 5)
+        target.set("ZoosterHealthContainers", 4)
+        target.set("effects volume", 75)
+        target.set("music volume", 75)
+
     def createDevSlot(self, slot: int):
+        self.initialize_slot(slot)
         self.slots[slot].placements_removed = []
         self.slots[slot].percent_complete = pack_percent_complete(1100, 12)
         self.slots[slot].set("furthest_level_unlocked", 12)
@@ -625,9 +686,13 @@ def read_save(
     """
     data = Path(path).read_bytes()
     payload_size, raws = _split_slots(data)
-    catalog = build_catalog(stream_path)
+    order = build_catalog_order(stream_path)
 
-    save = SaveFile(payload_size=payload_size, catalog=catalog)
+    save = SaveFile(
+        payload_size=payload_size,
+        catalog=dict(order),
+        catalog_order=order,
+    )
 
     for i, raw in enumerate(raws):
         slot = _read_header(raw, i)
@@ -637,7 +702,7 @@ def read_save(
             continue
 
         try:
-            slot.entries = _walk_payload(slot.payload, catalog)
+            slot.entries = _walk_payload(slot.payload, save.catalog)
         except SaveError:
             if strict:
                 raise

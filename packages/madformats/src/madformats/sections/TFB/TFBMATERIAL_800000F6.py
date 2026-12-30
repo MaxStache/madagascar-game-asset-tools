@@ -117,6 +117,7 @@ class RW_TFB_TFBMaterial(RW_Section):
         )
 
         tfbmat.version = parser.readUint32()
+        print(hex(tfbmat.version))
         tfbmat.flags = RpTFBMaterialFlags.decode(parser.readUint32())
 
         tfbmat.blendMode = parser.readUint32()
@@ -127,8 +128,8 @@ class RW_TFB_TFBMaterial(RW_Section):
             tfbmat.uvAnim = RpTFBUVAnimation.read(parser)
 
         tfbmat.numTexSets = parser.readUint32()
-        tfbmat.hasColourCurve = parser.readUint32()
-        tfbmat.hasAlphaCurve = parser.readUint32()
+        tfbmat.hasColourCurve = parser.readBool()
+        tfbmat.hasAlphaCurve = parser.readBool()
         tfbmat.unknown_2D8 = parser.readUint8()
 
         return tfbmat

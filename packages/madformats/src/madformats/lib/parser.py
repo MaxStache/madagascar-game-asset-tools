@@ -1,7 +1,6 @@
 import struct
 import uuid
 from typing import Any
-from madformats.rw.types import RwBool
 
 class Parser:
     def __init__(self, data: bytes, endian: str = "little"):
@@ -168,9 +167,6 @@ class Parser:
 
     def readBool(self):
         return bool(self.readUint32())
-
-    def readRWBool(self):
-        return RwBool.read(self)
 
     def readPString(self, encoding="latin-1") -> str:
         n = self.readUint8()

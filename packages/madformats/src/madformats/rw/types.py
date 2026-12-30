@@ -1,8 +1,9 @@
 import struct
 from dataclasses import dataclass
-from typing import BinaryIO, override
+from typing import BinaryIO, override, TYPE_CHECKING
 
-from madformats.lib.parser import Parser
+if TYPE_CHECKING:
+    from madformats.lib.parser import Parser
 from madformats.lib.writer import write_u8
 
 
@@ -65,7 +66,7 @@ class RwBool:
         return cls(value)
 
     @classmethod
-    def read(cls, parser: Parser) -> "RwBool":
+    def read(cls, parser: "Parser") -> "RwBool":
         return cls(parser.readInt32())
 
     def write(self, big_endian: bool = False) -> bytes:
@@ -80,7 +81,7 @@ class RWColor32:
     a: int = 0  # u8
 
     @staticmethod
-    def read(parser: Parser) -> "RWColor32":
+    def read(parser: "Parser") -> "RWColor32":
         return RWColor32(
             r=parser.readUint8(),
             g=parser.readUint8(),

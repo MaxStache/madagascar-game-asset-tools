@@ -69,8 +69,8 @@ def write_lengthPrefixedString(
         encoded += b"\xbf" * padding_length
         length += padding_length
 
-    f.write(struct.pack("<I", length))  # uint32
-    f.write(encoded)
+    write_u32(f, length)
+    write_bytes(f, encoded)
 
 
 def write_alignedString(f: BinaryIO, content="", alignment=4, padding_byte=b"\xbf"):
@@ -90,6 +90,7 @@ def write_guid(f: BinaryIO, guid: uuid.UUID):
 
         guid = uuid.UUID(guid)
     f.write(guid.bytes_le)
+
 
 def write_bytes(f: BinaryIO, b: bytes):
     f.write(b)

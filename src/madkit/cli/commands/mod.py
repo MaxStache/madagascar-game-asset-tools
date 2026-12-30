@@ -48,11 +48,18 @@ from pathlib import Path
 from madformats.mod import level
 from madformats.stream import RW_StreamFile
 
-ASSETS = Path(__file__).parent / "assets"
+ASSETS = Path(__file__).parent / "assets" # [This mods dir]/assets
 
 @level("{level}")
-def edit_{level}({level}: RW_StreamFile) -> None:
-    # You can now do modifications on `{level}` in here, they will be saved automatically when build
+def edit_{level}(lvl: RW_StreamFile) -> None:
+    # You can now do modifications on `{level}` in here
+
+    # -- Example: --
+    # e_gate = lvl.entityByName("Door_marty_Kick_01")  # Find the gate in the level by name
+    # e_gate.translate(0, 100, 0)                      # Move the gate 100 units up
+
+    # To create the modified .stream file run:
+    #     > madkit mod build [Name of the mod here]
     pass
 """
 
@@ -65,7 +72,7 @@ def _mod_dir(name: str) -> Path:
 
 
 @mod_app.command
-def init(name: str, level: str = "kingofny"):
+def init(name: str, level: str = "kingofny", unsafe_override: bool = False):
     """Create a new mod folder from the template.
 
     Parameters
@@ -77,19 +84,19 @@ def init(name: str, level: str = "kingofny"):
 
     """
     mod_dir = MODS_DIR / name
-    if mod_dir.exists():
+    if mod_dir.exists() and not unsafe_override:
         raise SystemExit(f"{mod_dir} already exists")
 
-    (mod_dir / "assets").mkdir(parents=True)
+    (mod_dir / "assets").mkdir(parents=True, exist_ok=unsafe_override)
     (mod_dir / "mod.toml").write_text(MOD_TOML_TEMPLATE.format(name=name))
-    (mod_dir / "build.py").write_text(BUILD_PY_TEMPLATE.format(level=level))
-    print(f"Created {mod_dir}")
+    (mod_dir / "build.py").write_text(BUILD_PY_TEMPLATE.format(level=level,modname=name))
+    print(Fore.LIGHTCYAN_EX +  f"Created {mod_dir}")
 
 def _read_last_hashes(build_json: Path) -> dict[str, str]:
     """Map output name to hash from the previous build, empty if there is none."""
     try:
         with open(build_json) as f:
-            return {o["name"]: o["sha265"] for o in json.load(f)["output"]}
+            return {o["name"]: o["sha256"] for o in json.load(f)["output"]}
     except (FileNotFoundError, json.JSONDecodeError, KeyError, TypeError):
         return {}
 
@@ -140,11 +147,11 @@ def _build(name: str, verbose: bool = False) -> list[Path]:
 
     build_json = out_dir / "build.json"
     last_hashes = _read_last_hashes(build_json)
-    same = sum(last_hashes.get(n) == digest for n, digest in BUILD_OUTPUTS)
+    same = [n for n, digest in BUILD_OUTPUTS if last_hashes.get(n) == digest]
     if same:
         print(
             Fore.LIGHTYELLOW_EX
-            + f"[MOD] {same}/{len(BUILD_OUTPUTS)} levels same as last build",
+            + f"[MOD] unchanged output files: {', '.join(same)}",
         )
     with open(build_json, "w") as f:
         json.dump(
@@ -152,7 +159,7 @@ def _build(name: str, verbose: bool = False) -> list[Path]:
                 "output": [
                     {
                         "name": b[0],
-                        "sha265": b[1],
+                        "sha256": b[1],
                     }
                     for b in BUILD_OUTPUTS
                 ],
